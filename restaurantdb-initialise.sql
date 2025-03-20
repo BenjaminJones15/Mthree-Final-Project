@@ -50,10 +50,10 @@ create table orders(
 
 drop table if exists ordersitems;
 create table ordersitems(
-	clientId int,
+	itemsId int,
     orderId int,
-	primary key (clientId, orderId),
-    foreign key (clientId) references restaurantClient(clientId),
+	primary key (itemsId, orderId),
+    foreign key (itemsId) references item(itemId),
     foreign key (orderId) references orders(orderId)
 );
 
