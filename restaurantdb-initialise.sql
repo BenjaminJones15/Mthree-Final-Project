@@ -78,5 +78,5 @@ create table reservation(
     tableId int,
     clientId int,
     foreign key (tableId) references restauranttables(tableId),
-    foreign key (clientId) references restaurantclients(clientId)
+    foreign key (clientId) references restaurantclient(clientId)
 );
