@@ -2,10 +2,10 @@ use restaurantdb;
 
 insert into restaurantClient(clientId, clientName, email, clientPassword, isAdmin) values
 (1,"admin","admin@admin.com", "admin", true),
-(2,"user2","user1@test.com", "user2", false),
-(3,"user3","user2@test.com", "user3", false),
-(4,"user4","user3@test.com", "user4", false),
-(5,"user5","user4@test.com", "user5", false);
+(2,"user2","user2@test.com", "user2", false),
+(3,"user3","user3@test.com", "user3", false),
+(4,"user4","user4@test.com", "user4", false),
+(5,"user5","user5@test.com", "user5", false);
 
 insert into allergen(allergenId, allergenName) values
 (1, "Gluten"),

@@ -28,7 +28,7 @@ public class RestaurantController {
     //@PostMapping("/signup")
 
     @GetMapping("/client/{id}")
-    public ResponseEntity<restaurantClient> getClientById(@PathVariable("clientId") Integer id) {
+    public ResponseEntity<restaurantClient> getClientById(@PathVariable("id") Integer id) {
         Optional<restaurantClient> existingClient = clientDao.findById(id);
         if(existingClient.isPresent()){
             restaurantClient client = existingClient.get();
