@@ -59,7 +59,7 @@ public class RestaurantController {
     }
 
     public reservation getLastReservation(){
-        return reservationDao.findTopByOrderByIdDesc().orElseThrow(() -> new RuntimeException("No users found"));
+        return reservationDao.findTopByOrderByReservationIdDesc().orElseThrow(() -> new RuntimeException("No users found"));
     }
 
 }
