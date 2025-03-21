@@ -1,5 +1,4 @@
 package com.example.restaurant.dao;
 
-public class RestaurantDao {
-
+public interface ClientDao {
 }
