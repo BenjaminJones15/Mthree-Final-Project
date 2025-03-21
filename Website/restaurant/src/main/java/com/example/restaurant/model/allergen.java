@@ -1,0 +1,57 @@
+package com.example.restaurant.model;
+import java.util.Set;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.JoinTable;
+import jakarta.persistence.ManyToMany;eratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+
+@Entity
+@Table(name="allergen")
+public class allergen {
+    @Id
+    @GeneratedValue(strategy= GenerationType.IDENTITY)
+    @Column(name="allergenId")
+    private Integer allergenId;
+
+    @Column(name = "allergenName", nullable = false)
+    private String allergenName;
+
+    @ManyToMany
+    @JoinTable(
+        name = "itemallergen",
+        joinColumns = {@JoinColumn(name = "allergenId")},
+        inverseJoinColumns = {@JoinColumn(name = "itemId") } 
+    )
+    private Set<item> myItems;
+
+    public allergen() {}
+
+    public allergen(Set<item> myItems){
+        this.myItems = myItems;
+    }
+
+    public Integer getAllergenId() {
+        return allergenId;
+    }
+
+    public void setAllergenId(Integer allergenId) {
+        this.allergenId = allergenId;
+    }
+
+    public String getAllergenName() {
+        return allergenName;
+    }
+
+    public void setAllergenName(String allergenName) {
+        this.allergenName = allergenName;
+    }
+
+}

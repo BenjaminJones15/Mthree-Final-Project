@@ -1,0 +1,78 @@
+package com.example.restaurant.model;
+
+import java.time.LocalDateTime;
+import java.util.Set;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.JoinTable;
+import jakarta.persistence.ManyToMany;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.Table;
+
+@Entity
+@Table(name="orders")
+public class orders {
+    @Id
+    @GeneratedValue(strategy= GenerationType.IDENTITY)
+    @Column(name="orderId")
+    private Integer orderId;
+
+    @Column(name = "orderDateTime", nullable = false)
+    private LocalDateTime orderDateTime;
+
+    @Column(name = "clientId", nullable = false)
+    private Integer clientId;
+
+    @ManyToMany
+    @JoinTable(
+        name = "ordersitems",
+        joinColumns = {@JoinColumn(name = "orderId")},
+        inverseJoinColumns = {@JoinColumn(name = "itemId") } 
+    )
+    private Set<item> currentItems;
+
+    @ManyToOne
+    @JoinColumn(name = "clientId")
+    private restaurantClient ordersClient;
+
+    @OneToMany(mappedBy = "paymentdetailsOrders")
+    private Set<orders> ordersPaymentDetails;
+
+    public orders() {}
+
+    public orders(Set<item> currentItems, Set<orders> ordersPaymentDetails){
+        this.currentItems = currentItems;
+        this.ordersPaymentDetails = ordersPaymentDetails;
+    }
+
+    public Integer getOrderId() {
+        return orderId;
+    }
+
+    public void setOrderId(Integer orderId) {
+        this.orderId = orderId;
+    }
+
+    public LocalDateTime getOrderDateTime() {
+        return orderDateTime;
+    }
+
+    public void setOrderDateTime(LocalDateTime orderDateTime) {
+        this.orderDateTime = orderDateTime;
+    }
+
+    public Integer getClientId() {
+        return clientId;
+    }
+
+    public void setClientId(Integer clientId) {
+        this.clientId = clientId;
+    }
+
+}

@@ -1,0 +1,79 @@
+package com.example.restaurant.model;
+import java.time.LocalDateTime;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
+
+@Entity
+@Table(name="reservation")
+public class reservation {
+    @Id
+    @GeneratedValue(strategy= GenerationType.IDENTITY)
+    @Column(name="reservationId")
+    private Integer reservationId;
+
+    @Column(name = "reservationDateTime", nullable = false)
+    private LocalDateTime reservationDateTime;
+
+    @Column(name = "tableId", nullable = false)
+    private Integer tableId;
+
+    @Column(name = "clientId", nullable = false)
+    private Integer clientId;
+
+    @ManyToOne
+    @JoinColumn(name = "tableId")
+    private restaurantTables reservationTable;
+
+    @ManyToOne
+    @JoinColumn(name = "clientId")
+    private restaurantClient reservationClient;
+
+    public reservation() {}
+
+    public reservation(Integer reservationId, LocalDateTime reservationDateTime, Integer tableId, Integer clientId) {
+        this.reservationId = reservationId;
+        this.reservationDateTime = reservationDateTime;
+        this.tableId = tableId;
+        this.clientId = clientId;
+    }
+
+    public Integer getReservationId() {
+        return reservationId;
+    }
+
+    public void setReservationId(Integer reservationId) {
+        this.reservationId = reservationId;
+    }
+
+    public LocalDateTime getReservationDateTime() {
+        return reservationDateTime;
+    }
+
+    public void setReservationDateTime(LocalDateTime reservationDateTime) {
+        this.reservationDateTime = reservationDateTime;
+    }
+
+    public Integer getTableId() {
+        return tableId;
+    }
+
+    public void setTableId(Integer tableId) {
+        this.tableId = tableId;
+    }
+
+    public Integer getClientId() {
+        return clientId;
+    }
+
+    public void setClientId(Integer clientId) {
+        this.clientId = clientId;
+    }
+
+}
