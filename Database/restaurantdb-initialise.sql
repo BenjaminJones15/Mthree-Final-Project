@@ -9,6 +9,7 @@ create table restaurantClient(
 	clientId int primary key auto_increment,
     clientName varchar(255) not null,
     email varchar(255) not null,
+    clientPassword varchar(255) not null,
     isAdmin boolean default false
 );
 
@@ -65,7 +66,7 @@ create table paymentDetails (
     paypalTransactionId VARCHAR(255),  -- Unique ID from PayPal for each transaction
     amount DECIMAL(10, 2),            -- Payment amount
     paymentDate TIMESTAMP,            -- Date and time of payment
-    orderId INT,   -- Link to the order
+    orderId INT UNIQUE,   -- Link to the order
     payerEmail VARCHAR(255),          -- PayPal email used for payment
     FOREIGN KEY (orderId) REFERENCES Orders(orderId),
     FOREIGN KEY (clientId) REFERENCES restaurantClient(clientId)

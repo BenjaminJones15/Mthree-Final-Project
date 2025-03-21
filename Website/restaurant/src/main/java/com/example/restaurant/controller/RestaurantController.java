@@ -80,13 +80,13 @@ public class RestaurantController {
     }
 
     @DeleteMapping("/reservation/{id}")
-    public ResponseEntity<Void> updateReservation(@PathVariable("reservationId") Integer id){
+    public ResponseEntity<Void> updateReservation(@PathVariable("id") Integer id){
         reservationDao.deleteById(id);
         return new ResponseEntity<>(HttpStatus.NO_CONTENT);
     }
 
     public reservation getLastReservation(){
-        return reservationDao.findTopByOrderByIdDesc().orElseThrow(() -> new RuntimeException("No users found"));
+        return reservationDao.findTopByOrderByReservationIdDesc().orElseThrow(() -> new RuntimeException("No users found"));
     }
 
 }
