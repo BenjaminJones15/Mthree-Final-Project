@@ -9,6 +9,7 @@ create table restaurantClient(
 	clientId int primary key auto_increment,
     clientName varchar(255) not null,
     email varchar(255) not null,
+    clientPassword varchar(255) not null,
     isAdmin boolean default false
 );
 
