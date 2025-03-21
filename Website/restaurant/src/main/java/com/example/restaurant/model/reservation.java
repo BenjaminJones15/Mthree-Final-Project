@@ -21,18 +21,18 @@ public class reservation {
     @Column(name = "reservationDateTime", nullable = false)
     private LocalDateTime reservationDateTime;
 
-    @Column(name = "tableId", nullable = false)
+    @Column(name = "tableId",  insertable = false, updatable = false)
     private Integer tableId;
 
-    @Column(name = "clientId", nullable = false)
+    @Column(name = "clientId", insertable = false, updatable = false)
     private Integer clientId;
 
     @ManyToOne
-    @JoinColumn(name = "tableId")
+    @JoinColumn(name = "tableId", nullable = false)
     private restaurantTables reservationTable;
 
     @ManyToOne
-    @JoinColumn(name = "clientId")
+    @JoinColumn(name = "clientId", nullable = false)
     private restaurantClient reservationClient;
 
     public reservation() {}

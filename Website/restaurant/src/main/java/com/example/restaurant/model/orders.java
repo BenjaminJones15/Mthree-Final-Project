@@ -3,6 +3,7 @@ package com.example.restaurant.model;
 import java.time.LocalDateTime;
 import java.util.Set;
 
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -13,6 +14,7 @@ import jakarta.persistence.JoinTable;
 import jakarta.persistence.ManyToMany;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
+import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 
 @Entity
@@ -26,7 +28,7 @@ public class orders {
     @Column(name = "orderDateTime", nullable = false)
     private LocalDateTime orderDateTime;
 
-    @Column(name = "clientId", nullable = false)
+    @Column(name = "clientId", insertable = false, updatable = false)
     private Integer clientId;
 
     @ManyToMany
@@ -38,17 +40,17 @@ public class orders {
     private Set<item> currentItems;
 
     @ManyToOne
-    @JoinColumn(name = "clientId")
+    @JoinColumn(name = "clientId", nullable = false)
     private restaurantClient ordersClient;
 
-    @OneToMany(mappedBy = "paymentdetailsOrders")
-    private Set<orders> ordersPaymentDetails;
+    @OneToOne(mappedBy = "paymentdetailsOrder", cascade = CascadeType.ALL, orphanRemoval = true)
+    private paymentDetails PaymentDetails;
 
     public orders() {}
 
-    public orders(Set<item> currentItems, Set<orders> ordersPaymentDetails){
+    public orders(Set<item> currentItems, paymentDetails PaymentDetails){
         this.currentItems = currentItems;
-        this.ordersPaymentDetails = ordersPaymentDetails;
+        this.PaymentDetails = PaymentDetails;
     }
 
     public Integer getOrderId() {

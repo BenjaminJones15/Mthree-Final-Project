@@ -27,18 +27,18 @@ public class restaurantClient {
     @Column(name = "isAdmin", nullable = false)
     private boolean isAdmin;
 
-    @OneToMany(mappedBy = "clientReservation")
+    @OneToMany(mappedBy = "reservationClient")
     private Set<reservation> clientReservation;
 
     @OneToMany(mappedBy = "ordersClient")
     private Set<orders> clientOrders;
 
     @OneToMany(mappedBy = "paymentdetailsClient")
-    private Set<orders> clientPaymentDetails;
+    private Set<paymentDetails> clientPaymentDetails;
 
     public restaurantClient() {}
 
-    public restaurantClient(Set<reservation> clientReservation, Set<orders> clientOrders, Set<orders> clientPaymentDetails){
+    public restaurantClient(Set<reservation> clientReservation, Set<orders> clientOrders, Set<paymentDetails> clientPaymentDetails){
         this.clientReservation = clientReservation;
         this.clientOrders = clientOrders;
         this.clientPaymentDetails = clientPaymentDetails;

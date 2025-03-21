@@ -10,17 +10,18 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name="paymentDetails")
+@Table(name = "paymentDetails")
 public class paymentDetails {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "paymentId")
     private Integer paymentId;
 
-    @Column(name = "clientId")
+    @Column(name = "clientId", insertable = false, updatable = false)
     private Integer clientId;
 
     @Column(name = "paypalTransactionId", length = 255)
@@ -32,23 +33,25 @@ public class paymentDetails {
     @Column(name = "paymentDate")
     private LocalDateTime paymentDate;
 
-    @Column(name = "orderId")
+    @Column(name = "orderId", insertable = false, updatable = false)
     private Integer orderId;
 
     @Column(name = "payerEmail", length = 255)
     private String payerEmail;
 
-    @ManyToOne
-    @JoinColumn(name = "orderId")
-    private orders paymentdetailsOrders;
+    @OneToOne
+    @JoinColumn(name = "orderId", referencedColumnName = "orderId", unique = true)
+    private orders paymentdetailsOrder;
 
     @ManyToOne
-    @JoinColumn(name = "clientId")
-    private orders paymentdetailsClient;
+    @JoinColumn(name = "clientId", nullable = false)
+    private restaurantClient paymentdetailsClient;
 
-    public paymentDetails() {}
+    public paymentDetails() {
+    }
 
-    public paymentDetails(Integer clientId, String paypalTransactionId, BigDecimal amount, LocalDateTime paymentDate, Integer orderId, String payerEmail) {
+    public paymentDetails(Integer clientId, String paypalTransactionId, BigDecimal amount, LocalDateTime paymentDate,
+        Integer orderId, String payerEmail) {
         this.clientId = clientId;
         this.paypalTransactionId = paypalTransactionId;
         this.amount = amount;
