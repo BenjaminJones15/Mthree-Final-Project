@@ -11,11 +11,11 @@ import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name="restaurantClient")
+@Table(name = "restaurantClient")
 public class restaurantClient {
     @Id
-    @GeneratedValue(strategy= GenerationType.IDENTITY)
-    @Column(name="clientId")
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "clientId")
     private Integer id;
 
     @Column(name = "clientName", nullable = false)
@@ -24,24 +24,31 @@ public class restaurantClient {
     @Column(name = "email", nullable = false)
     private String email;
 
+    @Column(name = "clientPassword", nullable = false)
+    private String password;
+
     @Column(name = "isAdmin", nullable = false)
     private boolean isAdmin;
 
-    @OneToMany(mappedBy = "clientReservation")
+    @OneToMany(mappedBy = "client")
     private Set<reservation> clientReservation;
 
-    @OneToMany(mappedBy = "ordersClient")
+    @OneToMany(mappedBy = "client")
     private Set<orders> clientOrders;
 
-    @OneToMany(mappedBy = "paymentdetailsClient")
-    private Set<orders> clientPaymentDetails;
+    @OneToMany(mappedBy = "client")
+    private Set<paymentDetails> clientPaymentDetails;
 
-    public restaurantClient() {}
+    public restaurantClient() {
+    }
 
-    public restaurantClient(Set<reservation> clientReservation, Set<orders> clientOrders, Set<orders> clientPaymentDetails){
-        this.clientReservation = clientReservation;
-        this.clientOrders = clientOrders;
-        this.clientPaymentDetails = clientPaymentDetails;
+
+    public restaurantClient(Integer id, String clientName, String email, String password, boolean isAdmin) {
+        this.id = id;
+        this.clientName = clientName;
+        this.email = email;
+        this.password = password;
+        this.isAdmin = isAdmin;
     }
 
     public Integer getId() {
@@ -66,6 +73,14 @@ public class restaurantClient {
 
     public void setEmail(String email) {
         this.email = email;
+    }
+
+    public String getPassword() {
+        return password;
+    }
+
+    public void setPassword(String password) {
+        this.password = password;
     }
 
     public boolean getAdmin() {

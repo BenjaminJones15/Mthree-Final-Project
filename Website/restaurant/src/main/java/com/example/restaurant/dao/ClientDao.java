@@ -7,4 +7,5 @@ import java.util.Optional;
 
 public interface ClientDao extends JpaRepository<restaurantClient, Integer> {
     //Optional<restaurantClient> findTopByOrderByIdDesc();
+    Optional<restaurantClient> findByEmail(String email);
 }
