@@ -1,4 +1,9 @@
 package com.example.restaurant.dao;
 
-public interface ClientDao {
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import java.util.Optional;
+
+public interface ClientDao extends JpaRepository<Client, Integer> {
+    Optional<Client> findTopByOrderByIdDesc();
 }
