@@ -24,6 +24,9 @@ public class restaurantClient {
     @Column(name = "email", nullable = false)
     private String email;
 
+    @Column(name = "clientPassword", nullable = false)
+    private String clientPassword;
+
     @Column(name = "isAdmin", nullable = false)
     private boolean isAdmin;
 
@@ -42,6 +45,14 @@ public class restaurantClient {
         this.clientReservation = clientReservation;
         this.clientOrders = clientOrders;
         this.clientPaymentDetails = clientPaymentDetails;
+    }
+
+    public restaurantClient(Integer id, String clientName, String email, String clientPassword, boolean isAdmin) {
+        this.id = id;
+        this.clientName = clientName;
+        this.email = email;
+        this.clientPassword = clientPassword;
+        this.isAdmin = isAdmin;
     }
 
     public Integer getId() {
@@ -66,6 +77,14 @@ public class restaurantClient {
 
     public void setEmail(String email) {
         this.email = email;
+    }
+
+    public String getClientPassword() {
+        return clientPassword;
+    }
+
+    public void setClientPassword(String clientPassword) {
+        this.clientPassword = clientPassword;
     }
 
     public boolean getAdmin() {
