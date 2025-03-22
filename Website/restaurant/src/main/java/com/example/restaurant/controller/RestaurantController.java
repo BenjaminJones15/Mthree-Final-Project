@@ -4,6 +4,7 @@ import com.example.restaurant.dao.ClientDao;
 import com.example.restaurant.dao.ReservationDao;
 import com.example.restaurant.model.reservation;
 import com.example.restaurant.model.restaurantClient;
+import com.example.restaurant.service.ClientService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -23,9 +24,35 @@ public class RestaurantController {
     @Autowired
     private ReservationDao reservationDao;
 
-    //@PostMapping("/login")
+    @Autowired
+    private ClientService clientService;
 
-    //@PostMapping("/signup")
+    @PostMapping("/signup")
+    public ResponseEntity<String> signup(@RequestBody Map<String, String> request) {
+        String clientName = request.get("clientName");
+        String email = request.get("email");
+        String password = request.get("password");
+
+        String response = clientService.registerClient(email, password, clientName);
+        if(response.equals("Email Already Exists")) {
+            return ResponseEntity.status(HttpStatus.CONFLICT).body(response);
+        }
+
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
+    }
+
+    @PostMapping("/login")
+    public ResponseEntity<String> login(@RequestBody Map<String, String> request) {
+        String email = request.get("email");
+        String password = request.get("password");
+
+        String response = clientService.authenticateClient(email, password);
+        if(response.equals("Email not found") || response.equals("Wrong password")) {
+            return ResponseEntity.status(HttpStatus.CONFLICT).body(response);
+        }
+
+        return ResponseEntity.ok(response);
+    }
 
     @GetMapping("/client/{id}")
     public ResponseEntity<restaurantClient> getClientById(@PathVariable("id") Integer id) {
