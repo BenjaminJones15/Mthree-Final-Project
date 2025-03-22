@@ -35,7 +35,7 @@ public class ClientServiceImpl implements ClientService {
             return "Email not found";
         }
         restaurantClient client = clientOptional.get();
-        if(!encoder.matches(password, client.getPassword())) {
+        if(!encoder.matches(password, client.getClientPassword())) {
             return "Wrong password";
         }
         return "Login successful";
