@@ -1,17 +1,25 @@
 package com.example.restaurant.controller;
 
+import java.util.Map;
+import java.util.Optional;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.CrossOrigin;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
 import com.example.restaurant.dao.ClientDao;
 import com.example.restaurant.dao.ReservationDao;
 import com.example.restaurant.model.reservation;
 import com.example.restaurant.model.restaurantClient;
 import com.example.restaurant.service.ClientService;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
-
-import java.util.Map;
-import java.util.Optional;
 
 @RestController
 @RequestMapping("/api")
@@ -31,9 +39,9 @@ public class RestaurantController {
     public ResponseEntity<String> signup(@RequestBody Map<String, String> request) {
         String clientName = request.get("clientName");
         String email = request.get("email");
-        String password = request.get("password");
+        String clientPassword = request.get("clientPassword");
 
-        String response = clientService.registerClient(email, password, clientName);
+        String response = clientService.registerClient(clientName, email, clientPassword);
         if(response.equals("Email Already Exists")) {
             return ResponseEntity.status(HttpStatus.CONFLICT).body(response);
         }
@@ -44,9 +52,9 @@ public class RestaurantController {
     @PostMapping("/login")
     public ResponseEntity<String> login(@RequestBody Map<String, String> request) {
         String email = request.get("email");
-        String password = request.get("password");
+        String clientPassword = request.get("clientPassword");
 
-        String response = clientService.authenticateClient(email, password);
+        String response = clientService.authenticateClient(email, clientPassword);
         if(response.equals("Email not found") || response.equals("Wrong password")) {
             return ResponseEntity.status(HttpStatus.CONFLICT).body(response);
         }
