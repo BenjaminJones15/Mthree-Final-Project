@@ -23,11 +23,15 @@ const Login = () => {
                 },
                 body: JSON.stringify({ email, clientPassword }),
             });
-            const result = await response.text();
+            
+            const result = await response.json();
             if(!response.ok) {
                 throw new Error(result);
             }
+            localStorage.setItem('clientId', result.id);
+            console.log("Saved clientId:", localStorage.getItem('clientId'));
 
+            navigate('/profile');
             setMessage("Login successful");
         }catch (error) {
             console.error(error)
