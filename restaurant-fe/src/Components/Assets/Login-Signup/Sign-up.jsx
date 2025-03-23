@@ -3,8 +3,39 @@ import './Login-Signup.css';
 import { FaEye, FaEyeSlash } from 'react-icons/fa';
 
 const SignUp = () => {
+
+    const [email, setEmail] = useState('');
+    const [clientPassword, setPassword] = useState('');
+    const [confirmPassword, setConfirmPassword] = useState('');
+    const [clientName, setclientName] = useState('');
     const [showPassword, setShowPassword] = useState(false);
     const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+
+    const[message, setMessage] = useState('');
+
+    const handleSignUp = async () => {
+        if(!email || !clientPassword || !confirmPassword || !clientName) {
+            return setMessage('All fields are required');
+        }
+        if (clientPassword !== confirmPassword) {
+            return setMessage('Passwords do not match');
+        }
+
+        try{
+            const response = await fetch('http://localhost:8080/api/signup', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ clientName, email, clientPassword }),
+            });
+            const result = await response.text();
+            setMessage(result);
+        }catch (error) {
+            console.error(error)
+            setMessage('An error occurred');
+        }
+    }
 
     return (
         <div className='container'>
@@ -15,14 +46,20 @@ const SignUp = () => {
 
             {/* Email Input */}
             <div className="input">
-                <input type="text" placeholder="Email" />
+                <input type="text" placeholder="Email" value={email} onChange={(e) => setEmail(e.target.value)}/>
             </div>
-            
+            {/* Name Input */}
+            <div className="input">
+                <input type="text" placeholder="Name" value={clientName} onChange={(e) => setclientName(e.target.value)}/>
+            </div>
+
             {/* Password Input */}
             <div className="password-container">
                 <input 
                     type={showPassword ? "text" : "password"} 
                     placeholder="Password"
+                    value={clientPassword}
+                    onChange={(e) => setPassword(e.target.value)}
                 />
                 <button 
                     type="button" 
@@ -38,6 +75,8 @@ const SignUp = () => {
                 <input 
                     type={showConfirmPassword ? "text" : "password"} 
                     placeholder="Confirm Password"
+                    value={confirmPassword}
+                    onChange={(e) => setConfirmPassword(e.target.value)}
                 />
                 <button 
                     type="button" 
@@ -49,7 +88,9 @@ const SignUp = () => {
             </div>
 
             {/* Sign-Up Button */}
-            <button className="signup-button">Sign Up</button>
+            <button className="signup-button" onClick={handleSignUp}>Sign Up</button>
+
+            {message && <div className="message">{message}</div>}
         </div>
     );
 };
