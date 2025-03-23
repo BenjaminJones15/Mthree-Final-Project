@@ -19,6 +19,7 @@ target/
 *.iml
 *.ipr
 
+build/
 ### NetBeans ###
 /nbproject/private/
 /nbbuild/
