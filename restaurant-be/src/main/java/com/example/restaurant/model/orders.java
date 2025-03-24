@@ -77,4 +77,27 @@ public class orders {
         this.clientId = clientId;
     }
 
+    public Set<item> getCurrentItems() {
+        return currentItems;
+    }
+
+    public void setCurrentItems(Set<item> currentItems) {
+        this.currentItems = currentItems;
+    }
+
+    public restaurantClient getOrdersClient() {
+        return ordersClient;
+    }
+
+    public void setOrdersClient(restaurantClient ordersClient) {
+        this.ordersClient = ordersClient;
+    }
+
+    public paymentDetails getPaymentDetails() {
+        return PaymentDetails;
+    }
+
+    public void setPaymentDetails(paymentDetails paymentDetails) {
+        PaymentDetails = paymentDetails;
+    }
 }

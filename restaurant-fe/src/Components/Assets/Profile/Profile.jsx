@@ -1,10 +1,10 @@
-import React, { useEffect, useState } from 'react';
-import './Profile.css';
+import React, { useEffect, useState } from "react";
+import "./Profile.css";
 
 const Profile = () => {
   const [client, setClient] = useState(null);
-  const [error, setError] = useState('');
-  const clientId = localStorage.getItem('clientId'); // Must be set after login
+  const [error, setError] = useState("");
+  const clientId = localStorage.getItem("clientId");
 
   console.log(client);
   useEffect(() => {
@@ -17,20 +17,20 @@ const Profile = () => {
         setClient(data);
       } catch (err) {
         console.error(err);
-        setError('❌ Failed to load profile.');
+        setError("❌ Failed to load profile.");
       }
     };
 
     if (clientId) {
       fetchClient();
     } else {
-      setError('⚠️ You are not logged in.');
+      setError("⚠️ You are not logged in.");
     }
   }, [clientId]);
 
   const handleLogout = () => {
     localStorage.clear();
-    window.location.href = '/login';
+    window.location.href = "/login";
   };
 
   return (
@@ -41,9 +41,15 @@ const Profile = () => {
 
       {client ? (
         <div className="profile-card">
-          <p><strong>Name:</strong> {client.clientName}</p>
-          <p><strong>Email:</strong> {client.email}</p>
-          <p><strong>Admin:</strong> {client.admin ? 'Yes' : 'No'}</p>
+          <p>
+            <strong>Name:</strong> {client.clientName}
+          </p>
+          <p>
+            <strong>Email:</strong> {client.email}
+          </p>
+          <p>
+            <strong>Admin:</strong> {client.admin ? "Yes" : "No"}
+          </p>
 
           <button className="logout-button" onClick={handleLogout}>
             🔓 Logout

@@ -1,11 +1,13 @@
 package com.example.restaurant.controller;
 
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
+import java.time.LocalDateTime;
+import java.util.*;
 
 import com.example.restaurant.dao.ItemDao;
+import com.example.restaurant.dao.OrdersDao;
+import com.example.restaurant.dto.OrderRequestDto;
 import com.example.restaurant.model.item;
+import com.example.restaurant.model.orders;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -40,6 +42,9 @@ public class RestaurantController {
 
     @Autowired
     private ClientService clientService;
+
+    @Autowired
+    private OrdersDao ordersDao;
 
     @PostMapping("/signup")
     public ResponseEntity<String> signup(@RequestBody Map<String, String> request) {
@@ -107,4 +112,43 @@ public class RestaurantController {
         return reservationDao.findTopByOrderByReservationIdDesc().orElseThrow(() -> new RuntimeException("No users found"));
     }
 
+    @GetMapping("/client/active/{id}")
+    public ResponseEntity<?> getOrCreateActiveOrder(@PathVariable("id") Integer id){
+        restaurantClient client = clientDao.findById(id).orElse(null);
+        if(client == null) return ResponseEntity.badRequest().body("Client not found");
+
+        //get last order if its open
+        List<orders> allOrders = ordersDao.findByOrdersClient_id(client.getId());
+        for(orders order : allOrders){
+            if(order.getPaymentDetails() == null){
+                return ResponseEntity.ok(order);
+            }
+        }
+        //create new order
+
+        orders newOrder = new orders();
+        newOrder.setOrdersClient(client);
+        newOrder.setOrderDateTime(LocalDateTime.now());
+        newOrder.setCurrentItems(new HashSet<>());
+        orders saved = ordersDao.save(newOrder);
+        return ResponseEntity.ok(saved);
+
+    }
+
+    @PostMapping("/{orderid}/additem/{itemid}")
+    public ResponseEntity<?> addItemToOrder(@PathVariable("orderid") Integer orderid, @PathVariable("itemid") Integer itemid){
+        orders order = ordersDao.findById(orderid).orElse(null);
+        item itemToAdd = itemDao.findById(itemid).orElse(null);
+        if(order == null || itemToAdd == null) return ResponseEntity.badRequest().body("Order or item not found");
+
+        order.getCurrentItems().add(itemToAdd);
+        orders updatedOrder = ordersDao.save(order);
+        return ResponseEntity.ok(updatedOrder);
+    }
+
+    @GetMapping("/orders/{clientId}")
+    public ResponseEntity<List<orders>> getOrdersByClient(@PathVariable("clientId") Integer clientId) {
+        List<orders> ordersList = ordersDao.findByOrdersClient_id(clientId);
+        return ResponseEntity.ok(ordersList);
+    }
 }
