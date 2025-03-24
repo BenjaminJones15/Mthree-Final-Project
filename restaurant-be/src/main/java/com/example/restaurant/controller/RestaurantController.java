@@ -1,5 +1,6 @@
 package com.example.restaurant.controller;
 
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -91,9 +92,15 @@ public class RestaurantController {
         return  ResponseEntity.status(HttpStatus.CREATED).body("New reservation added!");
     }
 
+    @PostMapping("/reservations")
+    public ResponseEntity<List<reservation>> getAllReservations(@RequestBody Map<String, Integer> request){
+        List<reservation> reservationList = getAllReservations(request.get("clientId"));
+        return ResponseEntity.ok(reservationList);
+    }
+
     @PostMapping("/reservation/last")
-    public ResponseEntity<reservation> confirmReservation(@RequestBody Map<String, String> request){
-        reservation res = getLastReservation(request.get("email"));
+    public ResponseEntity<reservation> confirmReservation(@RequestBody Map<String, Integer> request){
+        reservation res = getLastReservation(request.get("clientId"));
         return ResponseEntity.ok(res);
     }
 
@@ -103,8 +110,12 @@ public class RestaurantController {
         return new ResponseEntity<>(HttpStatus.NO_CONTENT);
     }
 
-    public reservation getLastReservation(String email){
-        return reservationDao.findLatestReservationByEmail(email).orElseThrow(() -> new RuntimeException("No such email found"));
+    public reservation getLastReservation(Integer clientId){
+        return reservationDao.findLatestReservationById(clientId).orElseThrow(() -> new RuntimeException("No such id found"));
+    }
+
+    public List<reservation> getAllReservations(Integer clientId){
+        return reservationDao.findAllReservationsById(clientId).orElseThrow(() -> new RuntimeException("No such id found"));
     }
 
 }

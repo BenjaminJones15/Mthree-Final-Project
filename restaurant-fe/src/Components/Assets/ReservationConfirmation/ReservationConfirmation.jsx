@@ -7,7 +7,6 @@ const ReservationConfirmation = () => {
   const [reservation, setReservation] = useState(null); // For storing reservation data
   const clientId = localStorage.getItem('clientId'); // Must be set after login
 
-
   console.log(client);
   useEffect(() => {
     const fetchClient = async () => {
@@ -39,7 +38,7 @@ const ReservationConfirmation = () => {
           {
             method: 'POST',
             headers:{'Content-Type': 'application/json',},
-            body: JSON.stringify({email: client.email}),
+            body: JSON.stringify({clientId: clientId}),
           }
         )
         if (!res.ok) throw new Error(await res.text());
@@ -75,7 +74,7 @@ const ReservationConfirmation = () => {
           <p><strong>🍴 Table Id:</strong> {reservation.tableId}</p>
         </div>
       ) : !error ? (
-        <p>Loading profile...</p>
+        <p>Loading reservation...</p>
       ) : null}
     </div>
   );
