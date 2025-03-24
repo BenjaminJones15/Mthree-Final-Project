@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
 import './Login-Signup.css';
+import { useNavigate } from 'react-router-dom';
 import { FaEye, FaEyeSlash } from 'react-icons/fa';
 
 const SignUp = () => {
-
+    const navigate = useNavigate();
     const [email, setEmail] = useState('');
     const [clientPassword, setPassword] = useState('');
     const [confirmPassword, setConfirmPassword] = useState('');
@@ -31,6 +32,7 @@ const SignUp = () => {
             });
             const result = await response.text();
             setMessage(result);
+            navigate('/login')
         }catch (error) {
             console.error(error)
             setMessage('An error occurred');
