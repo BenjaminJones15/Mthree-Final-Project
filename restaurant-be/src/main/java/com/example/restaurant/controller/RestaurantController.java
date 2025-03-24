@@ -4,8 +4,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-import com.example.restaurant.dao.ItemDao;
-import com.example.restaurant.model.item;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -19,7 +17,9 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.example.restaurant.dao.ClientDao;
+import com.example.restaurant.dao.ItemDao;
 import com.example.restaurant.dao.ReservationDao;
+import com.example.restaurant.model.item;
 import com.example.restaurant.model.reservation;
 import com.example.restaurant.model.restaurantClient;
 import com.example.restaurant.service.ClientService;
@@ -91,9 +91,9 @@ public class RestaurantController {
         return  ResponseEntity.status(HttpStatus.CREATED).body("New reservation added!");
     }
 
-    @GetMapping("/reservation/last")
-    public ResponseEntity<reservation> confirmReservation(){
-        reservation res = getLastReservation();
+    @PostMapping("/reservation/last")
+    public ResponseEntity<reservation> confirmReservation(@RequestBody Map<String, String> request){
+        reservation res = getLastReservation(request.get("email"));
         return ResponseEntity.ok(res);
     }
 
@@ -103,8 +103,8 @@ public class RestaurantController {
         return new ResponseEntity<>(HttpStatus.NO_CONTENT);
     }
 
-    public reservation getLastReservation(){
-        return reservationDao.findTopByOrderByReservationIdDesc().orElseThrow(() -> new RuntimeException("No users found"));
+    public reservation getLastReservation(String email){
+        return reservationDao.findLatestReservationByEmail(email).orElseThrow(() -> new RuntimeException("No such email found"));
     }
 
 }
