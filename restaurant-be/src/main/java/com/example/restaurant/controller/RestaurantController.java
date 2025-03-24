@@ -5,6 +5,7 @@ import java.util.Map;
 import java.util.Optional;
 
 import com.example.restaurant.dao.ItemDao;
+import com.example.restaurant.dao.OrdersItemsDao;
 import com.example.restaurant.model.item;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -37,6 +38,9 @@ public class RestaurantController {
 
     @Autowired
     private ItemDao itemDao;
+
+    @Autowired
+    private OrdersItemsDao ordersItemsDao;
 
     @Autowired
     private ClientService clientService;
@@ -101,6 +105,18 @@ public class RestaurantController {
     public ResponseEntity<Void> updateReservation(@PathVariable("id") Integer id){
         reservationDao.deleteById(id);
         return new ResponseEntity<>(HttpStatus.NO_CONTENT);
+    }
+
+    @PostMapping("/item")
+    public ResponseEntity<String> createItem (@RequestBody item Item){
+        itemDao.save(Item);
+        return ResponseEntity.status(HttpStatus.CREATED).body("New item added!");
+    }
+
+    @GetMapping("/order/{id}")
+    public ResponseEntity<List<item>> getItemByOrderId(@PathVariable("id") Integer orderId){
+        List<item> itemList = ordersItemsDao.findItemsByOrderId(orderId);
+        return ResponseEntity.status(HttpStatus.OK).body(itemList);
     }
 
     public reservation getLastReservation(){
