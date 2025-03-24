@@ -36,16 +36,18 @@ public class ClientServiceImpl implements ClientService {
     }
 
     @Override
-    public String authenticateClient(String email, String clientPassword) {
+    public restaurantClient authenticateClient(String email, String clientPassword) {
         Optional<restaurantClient> clientOptional = clientDao.findByEmail(email);
-        if(clientOptional.isEmpty()) {
-            return "Email not found";
+        if (clientOptional.isEmpty()) {
+            throw new RuntimeException("Email not found");
         }
+
         restaurantClient client = clientOptional.get();
-        
-        if(!encoder.matches(clientPassword, client.getClientPassword())) {
-            return "Wrong password";
+
+        if (!encoder.matches(clientPassword, client.getClientPassword())) {
+            throw new RuntimeException("Wrong password");
         }
-        return "Login successful";
+
+        return client; // ✅ Return the actual client
     }
 }

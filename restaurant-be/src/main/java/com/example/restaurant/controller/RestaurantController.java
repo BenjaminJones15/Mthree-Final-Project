@@ -50,16 +50,16 @@ public class RestaurantController {
     }
 
     @PostMapping("/login")
-    public ResponseEntity<String> login(@RequestBody Map<String, String> request) {
-        String email = request.get("email");
-        String clientPassword = request.get("clientPassword");
+    public ResponseEntity<?> login(@RequestBody Map<String, String> request) {
+        try {
+            String email = request.get("email");
+            String password = request.get("clientPassword");
 
-        String response = clientService.authenticateClient(email, clientPassword);
-        if(response.equals("Email not found") || response.equals("Wrong password")) {
-            return ResponseEntity.status(HttpStatus.CONFLICT).body(response);
+            restaurantClient client = clientService.authenticateClient(email, password);
+            return ResponseEntity.ok(client);
+        } catch (RuntimeException e) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(e.getMessage());
         }
-
-        return ResponseEntity.ok(response);
     }
 
     @GetMapping("/client/{id}")

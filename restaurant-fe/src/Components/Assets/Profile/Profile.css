@@ -1,0 +1,48 @@
+.profile-container {
+    padding: 2rem;
+    max-width: 500px;
+    margin: 3rem auto;
+    text-align: center;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  }
+  
+  h2 {
+    font-size: 1.8rem;
+    margin-bottom: 1rem;
+  }
+  
+  .profile-card {
+    background-color: #f8f8f8;
+    padding: 1.5rem 2rem;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    text-align: left;
+  }
+  
+  .profile-card p {
+    font-size: 1rem;
+    margin: 0.5rem 0;
+  }
+  
+  .logout-button {
+    margin-top: 1.5rem;
+    padding: 0.6rem 1.5rem;
+    background-color: #ff4d4d;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+  }
+  
+  .logout-button:hover {
+    background-color: #e03131;
+  }
+  
+  .error-message {
+    color: red;
+    font-weight: bold;
+    margin-top: 1rem;
+  }
+  
