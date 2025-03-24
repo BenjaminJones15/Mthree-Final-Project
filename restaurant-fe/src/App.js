@@ -5,6 +5,8 @@ import Signup from './Components/Assets/Login-Signup/Sign-up';
 import Profile from './Components/Assets/Profile/Profile';
 import ReservationConfirmation from './Components/Assets/ReservationConfirmation/ReservationConfirmation';
 import Reservations from './Components/Assets/AllReservations/Reservations';
+import CreateReservation from './Components/Assets/CreateReservation/CreateReservation';
+
 
 function App() {
   return (
@@ -15,6 +17,7 @@ function App() {
         <Route path="/profile" element={<Profile />} />
         <Route path="/reservation/last" element={<ReservationConfirmation/>}/>
         <Route path="/reservations" element={<Reservations/>}/>
+        <Route path="/reservation" element={<CreateReservation/>}/>
       </Routes>
     </Router>
   );
