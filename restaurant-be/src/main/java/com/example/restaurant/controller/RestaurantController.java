@@ -1,8 +1,11 @@
 package com.example.restaurant.controller;
 
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
+import com.example.restaurant.dao.ItemDao;
+import com.example.restaurant.model.item;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -31,6 +34,9 @@ public class RestaurantController {
 
     @Autowired
     private ReservationDao reservationDao;
+
+    @Autowired
+    private ItemDao itemDao;
 
     @Autowired
     private ClientService clientService;
@@ -73,7 +79,11 @@ public class RestaurantController {
         }
     }
 
-    //@(some form of) Mapping("/menu")
+    @GetMapping("/menu")
+    public ResponseEntity<List<item>> getAllItems(){
+        List<item> itemList = itemDao.findAll();
+        return ResponseEntity.status(HttpStatus.OK).body(itemList);
+    }
 
     @PostMapping("/reservation")
     public ResponseEntity<String> addReservation(@RequestBody reservation res){
