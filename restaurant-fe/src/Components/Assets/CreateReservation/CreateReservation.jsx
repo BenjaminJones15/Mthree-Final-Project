@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import './CreateReservation.css';
-import DateTimePicker from './DateTimePicker.js';
-import Dropdown from './Dropdown.js';
+import Header from '../Header.js';
+import DateTimePicker from '../DateTimePicker.js';
+import Dropdown from '../Dropdown.js';
 
 const CreateReservation = () => {
   const [client, setClient] = useState(null);
@@ -37,21 +38,21 @@ const CreateReservation = () => {
 
   const createRes = async () => {
     if (!client) return;
-    
+
     if (inputReservationDateTime != null) {
       const stringdate = inputReservationDateTime.toISOString();
       const reservationDateTime = stringdate.split('.')[0];
 
       try {
-      
+
         const res = await fetch('http://localhost:8080/api/reservation',
           {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', },
-            body: JSON.stringify({reservationDateTime, tableId, clientId}),
+            body: JSON.stringify({ reservationDateTime, tableId, clientId }),
           }
         )
-  
+
         const result = await res.text();
         setMessage(result);
         navigate('/reservation/last')
@@ -66,31 +67,38 @@ const CreateReservation = () => {
 
   return (
 
-    <div className='container'>
-      <div className="header">
-        <h2>📅 Reservation Information</h2>
-        <div className='underline'></div>
+    <div className ='page'>
+
+      <Header />
+
+      <div className='container'>
+        <div className="title">
+          <h2>📅 Reservation Information</h2>
+          <div className='underline'></div>
+        </div>
+
+        <h3>Select Table:</h3>
+
+        <div className="TableId">
+          <Dropdown options={[1, 2, 3, 4, 5]} onSelect={setTableId} />
+        </div>
+
+        <h3>Select Reservation Date and Time:</h3>
+
+        <div className="DateTime">
+          <DateTimePicker onDateChange={setInputReservationDateTime} />
+        </div>
+
+        {/* Create Button */}
+        <button className="create-button" onClick={createRes}>Create Reservation</button>
+
+        {/* Message Display */}
+        {message && <div className="message">{message}</div>}
+
       </div>
-
-      <h3>Select Table:</h3>
-
-      <div className="TableId">
-        <Dropdown options={[1, 2, 3, 4, 5]} onSelect={setTableId} />
-      </div>
-
-      <h3>Select Reservation Date and Time:</h3>
-
-      <div className="DateTime">
-        <DateTimePicker onDateChange={setInputReservationDateTime} />
-      </div>
-
-      {/* Create Button */}
-      <button className="create-button" onClick={createRes}>Create Reservation</button>
-
-      {/* Message Display */}
-      {message && <div className="message">{message}</div>}
-
     </div>
+
+
   );
 };
 

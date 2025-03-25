@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import './ReservationConfirmation.css';
+import Header from '../Header.js';
 
 const ReservationConfirmation = () => {
   const [client, setClient] = useState(null);
@@ -29,23 +30,23 @@ const ReservationConfirmation = () => {
     }
   }, [clientId]);
 
-  useEffect(() =>{
-    const fetchReservation = async() => {
-      if (!client) return; 
+  useEffect(() => {
+    const fetchReservation = async () => {
+      if (!client) return;
 
       try {
         const res = await fetch('http://localhost:8080/api/reservation/last',
           {
             method: 'POST',
-            headers:{'Content-Type': 'application/json',},
-            body: JSON.stringify({clientId: clientId}),
+            headers: { 'Content-Type': 'application/json', },
+            body: JSON.stringify({ clientId: clientId }),
           }
         )
         if (!res.ok) throw new Error(await res.text());
 
         const data = await res.json();
         setReservation(data);
-      
+
       } catch (err) {
         console.error(err);
         setError('❌ Cannot find last reservation for given user');
@@ -63,21 +64,30 @@ const ReservationConfirmation = () => {
 
 
   return (
-    <div className="reservation-container">
-      <h2>📅 Reservation Information</h2>
 
-      {error && <div className="error-message">{error}</div>}
+    <div className="page">
 
-      {reservation ? (
-        <div className="reservation-card">
-          <p><strong>📅 Reservation Date:</strong> {reservation.reservationDateTime.split('T')[0]}</p>
-          <p><strong>⏰ Reservation Time:</strong> {reservation.reservationDateTime.split('T')[1]}</p>
-          <p><strong>🍴 Table Id:</strong> {reservation.reservationTable.tableId}</p>
-        </div>
-      ) : !error ? (
-        <p>Loading reservation...</p>
-      ) : null}
+      <Header />
+
+      <div className="reservation-container">
+        <h2>📅 Reservation Information</h2>
+
+        {error && <div className="error-message">{error}</div>}
+
+        {reservation ? (
+          <div className="reservation-card">
+            <p><strong>📅 Reservation Date:</strong> {reservation.reservationDateTime.split('T')[0]}</p>
+            <p><strong>⏰ Reservation Time:</strong> {reservation.reservationDateTime.split('T')[1]}</p>
+            <p><strong>🍴 Table Id:</strong> {reservation.reservationTable.tableId}</p>
+          </div>
+        ) : !error ? (
+          <p>Loading reservation...</p>
+        ) : null}
+      </div>
+
     </div>
+
+
   );
 };
 
