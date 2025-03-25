@@ -61,7 +61,7 @@ create table ordersitems(
 
 drop table if exists paymentDetails;
 create table paymentDetails (
-    paymentId INT PRIMARY KEY,
+    paymentId INT PRIMARY KEY auto_increment,
     clientId int,
     paypalTransactionId VARCHAR(255),  -- Unique ID from PayPal for each transaction
     amount DECIMAL(10, 2),            -- Payment amount
