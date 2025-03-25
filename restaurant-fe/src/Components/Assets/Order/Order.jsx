@@ -1,8 +1,10 @@
 import React, { useEffect, useState } from "react";
+import "./Order.css"; // Optional: custom styles
 
-const Orders = ({ clientId }) => {
+const Orders = () => {
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [expandedOrderId, setExpandedOrderId] = useState(null);
 
   useEffect(() => {
     const clientId = localStorage.getItem("clientId");
@@ -21,7 +23,11 @@ const Orders = ({ clientId }) => {
         console.error("Error fetching orders:", err);
         setLoading(false);
       });
-  }, [clientId]);
+  }, []);
+
+  const toggleExpand = (orderId) => {
+    setExpandedOrderId((prev) => (prev === orderId ? null : orderId));
+  };
 
   if (loading) return <p>Loading orders...</p>;
   if (orders.length === 0) return <p>No orders found.</p>;
@@ -31,19 +37,37 @@ const Orders = ({ clientId }) => {
       <h2>Your Orders</h2>
       {orders.map((order) => (
         <div key={order.orderId} className="order-card">
-          <h3>Order #{order.orderId}</h3>
-          <p>
-            <strong>Date:</strong>{" "}
-            {new Date(order.orderDateTime).toLocaleString()}
-          </p>
-          <h4>Items:</h4>
-          <ul>
-            {order.currentItems.map((item) => (
-              <li key={item.itemId}>
-                {item.itemName} – ${item.itemPrice}
-              </li>
-            ))}
-          </ul>
+          <div
+            className="order-summary"
+            onClick={() => toggleExpand(order.orderId)}
+          >
+            <h3>Order #{order.orderId}</h3>
+            <p>
+              <strong>Date:</strong>{" "}
+              {new Date(order.orderDateTime).toLocaleString()}
+            </p>
+            <button className="expand-button">
+              {expandedOrderId === order.orderId
+                ? "Hide Details"
+                : "View Details"}
+            </button>
+          </div>
+
+          {expandedOrderId === order.orderId && (
+            <div className="order-details">
+              <h4>Items:</h4>
+              <ul>
+                {order.currentItems
+                  .slice()
+                  .sort((a, b) => a.itemName.localeCompare(b.itemName))
+                  .map((item) => (
+                    <li key={item.itemId}>
+                      {item.itemName} – ${item.itemPrice}
+                    </li>
+                  ))}
+              </ul>
+            </div>
+          )}
         </div>
       ))}
     </div>
