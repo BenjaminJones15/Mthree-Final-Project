@@ -5,6 +5,7 @@ import com.example.restaurant.dao.ClientDao;
 import com.example.restaurant.dao.ItemDao;
 import com.example.restaurant.dao.OrdersItemsDao;
 import com.example.restaurant.dao.ReservationDao;
+import com.example.restaurant.model.restaurantClient;
 import com.example.restaurant.service.ClientService;
 import org.junit.jupiter.api.Test;
 import org.junit.runner.RunWith;
@@ -16,6 +17,7 @@ import org.springframework.test.web.servlet.MockMvc;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Optional;
 
 import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
@@ -43,6 +45,7 @@ class RestaurantApplicationTests {
 	@MockitoBean
 	private ClientService clientService;
 
+	//Test Signup
 	@Test
 	public void testSignup() throws Exception{
 		Map<String, String> request = new HashMap<>();
@@ -59,7 +62,34 @@ class RestaurantApplicationTests {
 				.andExpect(content().string("Client registered"));
 	}
 
-	
+	//Test Login
+	@Test
+	public void testLogin() throws Exception{
+		Map<String, String> request = new HashMap<>();
+		request.put("email", "john@example.com");
+		request.put("clientPassword", "password");
+
+		restaurantClient mockClient = new restaurantClient(1, "John", "john@example.com", "password", false);
+
+		when(clientService.authenticateClient(any(), any())).thenReturn(mockClient);
+
+		mockMvc.perform(post("/api/login")
+				.contentType("application/json")
+				.content("{\"email\":\"john@example.com\", \"clientPassword\":\"password\"}"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.email").value("john@example.com"));
+	}
+
+	@Test
+	public void testGetClientById() throws Exception{
+		restaurantClient mockClient = new restaurantClient(1, "John", "john@example.com", "password", false);
+
+		when(clientDao.findById(1)).thenReturn(Optional.of(mockClient));
+
+		mockMvc.perform(get("/api/client/{id}", 1))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.email").value("john@example.com"));
+	}
 
 	@Test
 	void contextLoads() {
