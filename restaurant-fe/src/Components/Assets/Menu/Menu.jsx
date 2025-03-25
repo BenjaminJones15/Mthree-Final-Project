@@ -68,7 +68,7 @@ const Menu = () => {
             <img className="item-photo" src={`/Images/${item.itemName}.jpg`} width="250" height="250" />
             <h3>{item.itemName}</h3>
             <p className="menu-price">£ {item.itemPrice}</p>
-            <button className="cart-button">Add to Cart</button>
+            <button className="menu-button" onClick={() => handleAddToCart(item)}> Add to Cart</button>
           </div>
         ))}
       </div>

@@ -19,8 +19,8 @@ const Header = () => {
     navigate('/menu')
   };
 
-  const navigateCheckout = () => {
-    navigate('/checkout')
+  const navigateOrders = () => {
+    navigate('/orders')
   };
 
   const handleLogout = () => {
@@ -32,7 +32,7 @@ const Header = () => {
     <div className="header" id="floatingHeader">
       <button className="reservation-button" onClick={navigateReservations}>📅 Reservations</button>
       <button className="menu-button" onClick={navigateMenu}>🍜 Menu</button>
-      <button className="checkout-button" onClick={navigateCheckout}>🛒 Checkout</button>
+      <button className="orders-button" onClick={navigateOrders}>🛒 Checkout</button>
 
       <button className="profile-button" onClick={navigateProfile}>👤 Profile</button>
       <button className="log-out-button" onClick={handleLogout}>🔓 Logout</button>
