@@ -8,6 +8,7 @@ import Reservations from './Components/Assets/AllReservations/Reservations';
 import CreateReservation from './Components/Assets/CreateReservation/CreateReservation';
 
 
+import Menu from './Components/Assets/Menu/Menu';
 function App() {
   return (
     <Router>
@@ -15,9 +16,10 @@ function App() {
         <Route path="/login" element={<Login />} />
         <Route path="/signup" element={<Signup />} />
         <Route path="/profile" element={<Profile />} />
-        <Route path="/reservation/last" element={<ReservationConfirmation/>}/>
-        <Route path="/reservations" element={<Reservations/>}/>
-        <Route path="/reservation" element={<CreateReservation/>}/>
+        <Route path="/reservation/last" element={<ReservationConfirmation />}/>
+        <Route path="/reservations" element={<Reservations />}/>
+        <Route path="/reservation" element={<CreateReservation />}/>
+        <Route path="/menu" element={<Menu />} />
       </Routes>
     </Router>
   );
