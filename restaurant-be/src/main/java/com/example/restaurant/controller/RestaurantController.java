@@ -8,6 +8,7 @@ import java.util.Optional;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.*;
+import java.util.*;
 
 import com.example.restaurant.dao.ItemDao;
 import com.example.restaurant.dao.OrdersDao;
@@ -15,18 +16,12 @@ import com.example.restaurant.model.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.CrossOrigin;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import com.example.restaurant.dao.ClientDao;
 import com.example.restaurant.dao.ItemDao;
 import com.example.restaurant.dao.ReservationDao;
+import com.example.restaurant.dao.OrdersItemsDao;
 import com.example.restaurant.model.item;
 import com.example.restaurant.model.reservation;
 import com.example.restaurant.model.restaurantClient;
@@ -46,6 +41,9 @@ public class RestaurantController {
 
     @Autowired
     private ItemDao itemDao;
+
+    @Autowired
+    private OrdersItemsDao ordersItemsDao;
 
     @Autowired
     private ClientService clientService;
@@ -132,6 +130,40 @@ public class RestaurantController {
     public ResponseEntity<Void> updateReservation(@PathVariable("id") Integer id) {
         reservationDao.deleteById(id);
         return new ResponseEntity<>(HttpStatus.NO_CONTENT);
+    }
+
+    @PostMapping("/item")
+    public ResponseEntity<String> createItem (@RequestBody item Item){
+        itemDao.save(Item);
+        return ResponseEntity.status(HttpStatus.CREATED).body("New item added!");
+    }
+
+    @DeleteMapping("/item/{id}")
+    public ResponseEntity<Void> deleteItem(@PathVariable("id") Integer id){
+        itemDao.deleteById(id);
+        return new ResponseEntity<>(HttpStatus.NO_CONTENT);
+    }
+
+    @PutMapping("/item/{id}")
+    public ResponseEntity<item> updateItem(@PathVariable("id") Integer id, @RequestBody item Item){
+        Optional<item> existingItem = itemDao.findById(id);
+        if(existingItem.isPresent()){
+            item oldItem = existingItem.get();
+            oldItem.setItemName(Item.getItemName());
+            oldItem.setItemPrice(Item.getItemPrice());
+
+            item updatedItem = itemDao.save(oldItem);
+
+            return new ResponseEntity<item>(updatedItem, HttpStatus.OK);
+        } else {
+            return new ResponseEntity<item>(HttpStatus.NOT_FOUND);
+        }
+    }
+
+    @GetMapping("/order/{id}")
+    public ResponseEntity<List<item>> getItemByOrderId(@PathVariable("id") Integer orderId){
+        List<item> itemList = ordersItemsDao.findItemsByOrderId(orderId);
+        return ResponseEntity.status(HttpStatus.OK).body(itemList);
     }
 
     public reservation getLastReservation(Integer clientId){
