@@ -3,6 +3,7 @@ package com.example.restaurant.model;
 import java.time.LocalDateTime;
 import java.util.Set;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -19,6 +20,7 @@ import jakarta.persistence.Table;
 
 @Entity
 @Table(name="orders")
+@JsonIgnoreProperties({"ordersClient", "paymentDetails"})
 public class orders {
     @Id
     @GeneratedValue(strategy= GenerationType.IDENTITY)

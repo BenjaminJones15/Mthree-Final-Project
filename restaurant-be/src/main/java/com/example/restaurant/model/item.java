@@ -2,6 +2,7 @@ package com.example.restaurant.model;
 
 import java.util.Set;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -27,6 +28,7 @@ public class item {
     private double itemPrice;
 
     @ManyToMany(mappedBy = "currentItems")
+    @JsonIgnore
     private Set<orders> currentOrders;
 
     @ManyToMany(mappedBy = "myItems")

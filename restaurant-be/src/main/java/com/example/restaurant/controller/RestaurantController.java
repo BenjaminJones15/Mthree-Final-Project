@@ -1,13 +1,12 @@
 package com.example.restaurant.controller;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.*;
 
 import com.example.restaurant.dao.ItemDao;
 import com.example.restaurant.dao.OrdersDao;
-import com.example.restaurant.dto.OrderRequestDto;
-import com.example.restaurant.model.item;
-import com.example.restaurant.model.orders;
+import com.example.restaurant.model.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -22,8 +21,6 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.example.restaurant.dao.ClientDao;
 import com.example.restaurant.dao.ReservationDao;
-import com.example.restaurant.model.reservation;
-import com.example.restaurant.model.restaurantClient;
 import com.example.restaurant.service.ClientService;
 
 @RestController
@@ -53,7 +50,7 @@ public class RestaurantController {
         String clientPassword = request.get("clientPassword");
 
         String response = clientService.registerClient(clientName, email, clientPassword);
-        if(response.equals("Email Already Exists")) {
+        if (response.equals("Email Already Exists")) {
             return ResponseEntity.status(HttpStatus.CONFLICT).body(response);
         }
 
@@ -76,7 +73,7 @@ public class RestaurantController {
     @GetMapping("/client/{id}")
     public ResponseEntity<restaurantClient> getClientById(@PathVariable("id") Integer id) {
         Optional<restaurantClient> existingClient = clientDao.findById(id);
-        if(existingClient.isPresent()){
+        if (existingClient.isPresent()) {
             restaurantClient client = existingClient.get();
             return ResponseEntity.status(HttpStatus.OK).body(client);
         } else {
@@ -85,42 +82,42 @@ public class RestaurantController {
     }
 
     @GetMapping("/menu")
-    public ResponseEntity<List<item>> getAllItems(){
+    public ResponseEntity<List<item>> getAllItems() {
         List<item> itemList = itemDao.findAll();
         return ResponseEntity.status(HttpStatus.OK).body(itemList);
     }
 
     @PostMapping("/reservation")
-    public ResponseEntity<String> addReservation(@RequestBody reservation res){
+    public ResponseEntity<String> addReservation(@RequestBody reservation res) {
         reservationDao.save(res);
-        return  ResponseEntity.status(HttpStatus.CREATED).body("New reservation added!");
+        return ResponseEntity.status(HttpStatus.CREATED).body("New reservation added!");
     }
 
     @GetMapping("/reservation/last")
-    public ResponseEntity<reservation> confirmReservation(){
+    public ResponseEntity<reservation> confirmReservation() {
         reservation res = getLastReservation();
         return ResponseEntity.ok(res);
     }
 
     @DeleteMapping("/reservation/{id}")
-    public ResponseEntity<Void> updateReservation(@PathVariable("id") Integer id){
+    public ResponseEntity<Void> updateReservation(@PathVariable("id") Integer id) {
         reservationDao.deleteById(id);
         return new ResponseEntity<>(HttpStatus.NO_CONTENT);
     }
 
-    public reservation getLastReservation(){
+    public reservation getLastReservation() {
         return reservationDao.findTopByOrderByReservationIdDesc().orElseThrow(() -> new RuntimeException("No users found"));
     }
 
     @GetMapping("/client/active/{id}")
-    public ResponseEntity<?> getOrCreateActiveOrder(@PathVariable("id") Integer id){
+    public ResponseEntity<?> getOrCreateActiveOrder(@PathVariable("id") Integer id) {
         restaurantClient client = clientDao.findById(id).orElse(null);
-        if(client == null) return ResponseEntity.badRequest().body("Client not found");
+        if (client == null) return ResponseEntity.badRequest().body("Client not found");
 
         //get last order if its open
         List<orders> allOrders = ordersDao.findByOrdersClient_id(client.getId());
-        for(orders order : allOrders){
-            if(order.getPaymentDetails() == null){
+        for (orders order : allOrders) {
+            if (order.getPaymentDetails() == null) {
                 return ResponseEntity.ok(order);
             }
         }
@@ -136,10 +133,10 @@ public class RestaurantController {
     }
 
     @PostMapping("/{orderid}/additem/{itemid}")
-    public ResponseEntity<?> addItemToOrder(@PathVariable("orderid") Integer orderid, @PathVariable("itemid") Integer itemid){
+    public ResponseEntity<?> addItemToOrder(@PathVariable("orderid") Integer orderid, @PathVariable("itemid") Integer itemid) {
         orders order = ordersDao.findById(orderid).orElse(null);
         item itemToAdd = itemDao.findById(itemid).orElse(null);
-        if(order == null || itemToAdd == null) return ResponseEntity.badRequest().body("Order or item not found");
+        if (order == null || itemToAdd == null) return ResponseEntity.badRequest().body("Order or item not found");
 
         order.getCurrentItems().add(itemToAdd);
         orders updatedOrder = ordersDao.save(order);
@@ -150,5 +147,37 @@ public class RestaurantController {
     public ResponseEntity<List<orders>> getOrdersByClient(@PathVariable("clientId") Integer clientId) {
         List<orders> ordersList = ordersDao.findByOrdersClient_id(clientId);
         return ResponseEntity.ok(ordersList);
+    }
+
+    @PostMapping("/{orderid}/checkout")
+    public ResponseEntity<?> checkoutOrder(@PathVariable("orderid") Integer orderid, @RequestBody Map<String, String> payload) {
+        orders order = ordersDao.findById(orderid).orElse(null);
+        if (order == null) return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Order not found");
+
+        restaurantClient client = clientDao.findById(order.getClientId()).orElse(null);
+        if (client == null) return ResponseEntity.badRequest().body("Client not found");
+
+        String paymentMethod = payload.get("paymentMethod");
+        String paypalTransactionId = payload.get("paypalTransactionId");
+        String payerEmail = client.getEmail();
+
+        BigDecimal totalAmount = order.getCurrentItems().stream()
+                .map(item -> BigDecimal.valueOf(item.getItemPrice()))
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+        //create new details
+        paymentDetails paymentDetails = new paymentDetails();
+        paymentDetails.setPaymentDate(LocalDateTime.now());
+        paymentDetails.setAmount(totalAmount);
+        paymentDetails.setPaypalTransactionId(paypalTransactionId);
+        paymentDetails.setClientId(client.getId());
+        paymentDetails.setPaymentdetailsClient(client);
+        paymentDetails.setPaymentdetailsOrder(order);
+        paymentDetails.setPayerEmail(payerEmail);
+
+        order.setPaymentDetails(paymentDetails);
+        ordersDao.save(order);
+
+        return ResponseEntity.ok("Order #" + orderid + "checked out successfully");
     }
 }

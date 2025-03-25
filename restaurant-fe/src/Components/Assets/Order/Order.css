@@ -43,3 +43,56 @@
   list-style-type: disc;
   padding-left: 1.2rem;
 }
+
+.checkout-btn {
+  background-color: #28a745;
+  color: white;
+  border: none;
+  padding: 0.4rem 0.8rem;
+  margin-top: 1rem;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.paid-label {
+  margin-top: 1rem;
+  font-weight: bold;
+  color: #28a745;
+}
+
+.modal-backdrop {
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background-color: rgba(0,0,0,0.6);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 999;
+}
+
+.checkout-modal {
+  background: white;
+  padding: 2rem;
+  border-radius: 10px;
+  width: 300px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+}
+
+.checkout-modal label {
+  display: block;
+  margin-top: 1rem;
+  font-weight: bold;
+}
+
+.checkout-modal input,
+.checkout-modal select {
+  width: 100%;
+  padding: 0.5rem;
+  margin-top: 0.3rem;
+}
+
+.modal-actions {
+  margin-top: 1.5rem;
+  display: flex;
+  justify-content: space-between;
+}

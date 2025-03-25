@@ -2,6 +2,7 @@ package com.example.restaurant.model;
 
 import java.util.Set;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -34,6 +35,7 @@ public class restaurantClient {
     private Set<reservation> clientReservation;
 
     @OneToMany(mappedBy = "ordersClient")
+    @JsonIgnore
     private Set<orders> clientOrders;
 
     @OneToMany(mappedBy = "paymentdetailsClient")
