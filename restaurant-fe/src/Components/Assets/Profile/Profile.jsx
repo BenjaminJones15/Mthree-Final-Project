@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import './Profile.css';
+import Header from '../Header.js';
 
 const Profile = () => {
   const [client, setClient] = useState(null);
@@ -34,25 +35,33 @@ const Profile = () => {
   };
 
   return (
-    <div className="profile-container">
-      <h2>👤 User Profile</h2>
 
-      {error && <div className="error-message">{error}</div>}
+    <div className="page">
 
-      {client ? (
-        <div className="profile-card">
-          <p><strong>Name:</strong> {client.clientName}</p>
-          <p><strong>Email:</strong> {client.email}</p>
-          <p><strong>Admin:</strong> {client.admin ? 'Yes' : 'No'}</p>
+      <Header />
 
-          <button className="logout-button" onClick={handleLogout}>
-            🔓 Logout
-          </button>
-        </div>
-      ) : !error ? (
-        <p>Loading profile...</p>
-      ) : null}
+      <div className="profile-container">
+        <h2>👤 User Profile</h2>
+
+        {error && <div className="error-message">{error}</div>}
+
+        {client ? (
+          <div className="profile-card">
+            <p><strong>Name:</strong> {client.clientName}</p>
+            <p><strong>Email:</strong> {client.email}</p>
+
+            <button className="logout-button" onClick={handleLogout}>
+              🔓 Logout
+            </button>
+          </div>
+        ) : !error ? (
+          <p>Loading profile...</p>
+        ) : null}
+      </div>
+
     </div>
+
+
   );
 };
 

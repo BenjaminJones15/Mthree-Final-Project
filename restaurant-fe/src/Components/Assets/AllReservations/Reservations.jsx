@@ -64,6 +64,10 @@ const Reservations = () => {
 
   }, [client]);
 
+  const navigateReservation = () => {
+    navigate('/reservation')
+  };
+
   return (
     <div className="page">
 
@@ -86,6 +90,9 @@ const Reservations = () => {
           <p>Loading reservations...</p>
         )}
       </div>
+
+      <button className="create-reservation-button" onClick={navigateReservation}>📅 Create Reservation</button>
+
     </div>
 
   );
