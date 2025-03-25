@@ -146,6 +146,22 @@ public class RestaurantController {
     @GetMapping("/orders/{clientId}")
     public ResponseEntity<List<orders>> getOrdersByClient(@PathVariable("clientId") Integer clientId) {
         List<orders> ordersList = ordersDao.findByOrdersClient_id(clientId);
+
+        // Force load paymentDetails for serialization
+        for (orders order : ordersList) {
+            if (order.getPaymentDetails() != null) {
+                order.getPaymentDetails().getPaymentId(); // triggers loading
+            }
+        }
+        for (orders order : ordersList) {
+            System.out.println("Order ID: " + order.getOrderId());
+            if (order.getPaymentDetails() != null) {
+                System.out.println("  ✅ Payment: " + order.getPaymentDetails().getPaymentId());
+            } else {
+                System.out.println("  ❌ No payment details");
+            }
+        }
+
         return ResponseEntity.ok(ordersList);
     }
 

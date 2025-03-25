@@ -3,6 +3,7 @@ package com.example.restaurant.model;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -41,6 +42,7 @@ public class paymentDetails {
 
     @OneToOne
     @JoinColumn(name = "orderId", referencedColumnName = "orderId", unique = true)
+    @JsonIgnore
     private orders paymentdetailsOrder;
 
     @ManyToOne
