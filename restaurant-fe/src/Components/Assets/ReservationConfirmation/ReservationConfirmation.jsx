@@ -70,8 +70,9 @@ const ReservationConfirmation = () => {
 
       {reservation ? (
         <div className="reservation-card">
-          <p><strong>⏰ Reservation Date and Time:</strong> {reservation.reservationDateTime}</p>
-          <p><strong>🍴 Table Id:</strong> {reservation.tableId}</p>
+          <p><strong>📅 Reservation Date:</strong> {reservation.reservationDateTime.split('T')[0]}</p>
+          <p><strong>⏰ Reservation Time:</strong> {reservation.reservationDateTime.split('T')[1]}</p>
+          <p><strong>🍴 Table Id:</strong> {reservation.reservationTable.tableId}</p>
         </div>
       ) : !error ? (
         <p>Loading reservation...</p>

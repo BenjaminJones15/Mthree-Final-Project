@@ -6,7 +6,7 @@ body {
   background: #f4f4f4;
 }
 
-/* Login Container */
+/* Reservation Container */
 .container {
   width: 400px;
   margin: 100px auto;
@@ -42,7 +42,7 @@ body {
   margin-bottom: 20px;
 }
 
-.input, .password-container {
+.input, .TableId {
   display: flex;
   align-items: center;
   background-color: #f9f9f9;
@@ -54,49 +54,15 @@ body {
   transition: all 0.3s ease-in-out;
 }
 
-.input:focus-within, .password-container:focus-within {
-  border-color: #4a90e2;
-  box-shadow: 0 0 8px rgba(74, 144, 226, 0.3);
-}
-
-/* Input Fields */
-.input input,
-.password-container input {
-  flex: 1;
-  border: none;
-  outline: none;
-  background: none;
-  font-size: 16px;
-  color: #333;
-  padding: 10px;
+.input, .DateTime {
+  display: flex;
+  align-items: center;
+  background-color: #f9f9f9;
+  padding: 12px 15px;
+  border-radius: 8px;
+  border: 1px solid #d1d1d1;
   width: 100%;
-  
-}
-
-/* Input Icon */
-.input img, .password-container img {
-  width: 20px;
-  height: 20px;
-  margin-right: 10px;
-  opacity: 0.6;
-}
-
-/* Password Input & Toggle */
-.password-container {
-  position: relative;
-  margin-bottom: 20px;
-}
-
-.password-toggle {
-  background: none;
-  border: none;
-  cursor: pointer;
-  font-size: 18px;
-  color: #777;
-  position: absolute;
-  right: 12px;
-}
-
-.password-toggle:hover {
-  color: #333;
+  box-sizing: border-box;
+  transition: all 0.3s ease-in-out;
+  margin-bottom: 5%;
 }

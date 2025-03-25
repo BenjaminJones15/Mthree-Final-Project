@@ -12,7 +12,6 @@ const DateTimePicker = ({ onDateChange }) => {
 
   return (
     <div>
-      <h3>Select Reservation Date and Time:</h3>
       <DatePicker
         selected={selectedDate}
         onChange={handleChange}

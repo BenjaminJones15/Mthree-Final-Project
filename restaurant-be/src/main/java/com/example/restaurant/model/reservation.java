@@ -60,20 +60,20 @@ public class reservation {
         this.reservationDateTime = reservationDateTime;
     }
 
-    public Integer getTableId() {
-        return tableId;
+    public restaurantTables getReservationTable() {
+        return reservationTable;
     }
 
-    public void setTableId(Integer tableId) {
-        this.tableId = tableId;
+    public void setReservationTable(restaurantTables reservationTable) {
+        this.reservationTable = reservationTable;
     }
 
-    public Integer getClientId() {
-        return clientId;
+    public restaurantClient getReservationClient() {
+        return reservationClient;
     }
 
-    public void setClientId(Integer clientId) {
-        this.clientId = clientId;
+    public void setReservationClient(restaurantClient reservationClient) {
+        this.reservationClient = reservationClient;
     }
 
 }

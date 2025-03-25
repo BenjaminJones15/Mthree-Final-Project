@@ -1,13 +1,14 @@
 import React, { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import './CreateReservation.css';
 import DateTimePicker from './DateTimePicker.js';
 import Dropdown from './Dropdown.js';
 
 const CreateReservation = () => {
   const [client, setClient] = useState(null);
+  const navigate = useNavigate();
   const [error, setError] = useState('');
-  const [email, setEmail] = useState('');
-  const [reservationDateTime, setReservationDateTime] = useState(null);
+  const [inputReservationDateTime, setInputReservationDateTime] = useState(null);
   const [tableId, setTableId] = useState('');
   const [message, setMessage] = useState('');
   const clientId = localStorage.getItem('clientId'); // Must be set after login
@@ -36,25 +37,29 @@ const CreateReservation = () => {
 
   const createRes = async () => {
     if (!client) return;
+    
+    if (inputReservationDateTime != null) {
+      const stringdate = inputReservationDateTime.toISOString();
+      const reservationDateTime = stringdate.split('.')[0];
 
-    try {
-      const res = await fetch('http://localhost:8080/api/reservation',
-        {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', },
-          body: JSON.stringify({ reservationId: 0, reservationDateTime, tableId, clientId }),
-        }
-      )
+      try {
+      
+        const res = await fetch('http://localhost:8080/api/reservation',
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', },
+            body: JSON.stringify({reservationDateTime, tableId, clientId}),
+          }
+        )
+  
+        const result = await res.text();
+        setMessage(result);
+        navigate('/reservation/last')
 
-      const result = await res.json();
-      if (!res.ok) {
-        throw new Error(result);
+      } catch (err) {
+        console.error(err);
+        setMessage("An error occurred");
       }
-      setMessage("Reservation created successfully");
-
-    } catch (err) {
-      console.error(err);
-      setMessage("An error occurred");
     }
 
   }
@@ -67,12 +72,16 @@ const CreateReservation = () => {
         <div className='underline'></div>
       </div>
 
+      <h3>Select Table:</h3>
+
       <div className="TableId">
         <Dropdown options={[1, 2, 3, 4, 5]} onSelect={setTableId} />
       </div>
 
+      <h3>Select Reservation Date and Time:</h3>
+
       <div className="DateTime">
-        <DateTimePicker onDateChange={setReservationDateTime} />
+        <DateTimePicker onDateChange={setInputReservationDateTime} />
       </div>
 
       {/* Create Button */}

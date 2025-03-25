@@ -1,0 +1,45 @@
+package com.example.restaurant.service;
+
+import java.time.LocalDateTime;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import com.example.restaurant.dao.ReservationDao;
+import com.example.restaurant.model.reservation;
+import com.example.restaurant.model.restaurantClient;
+import com.example.restaurant.model.restaurantTables;
+
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceContext;
+
+@Service
+public class ReservationServiceImpl implements ReservationService{
+
+    @Autowired
+    private ReservationDao reservationDao;
+
+    @PersistenceContext
+    private EntityManager entityManager;
+
+    @Override
+    public String createReservation(LocalDateTime reservationDateTime, Integer tableId, Integer clientId){
+
+        if(reservationDao.findReservationByTableDate(tableId, reservationDateTime).isPresent()){
+            return "Reservation already exists for that table and time/date";
+        }
+
+        reservation newReservation = new reservation();
+
+        restaurantTables table = entityManager.find(restaurantTables.class, tableId);
+        restaurantClient client = entityManager.find(restaurantClient.class, clientId);
+
+        newReservation.setReservationDateTime(reservationDateTime);
+        newReservation.setReservationTable(table);
+        newReservation.setReservationClient(client);
+
+        reservationDao.save(newReservation);
+        return "Reservation successfully created";
+    }
+
+}

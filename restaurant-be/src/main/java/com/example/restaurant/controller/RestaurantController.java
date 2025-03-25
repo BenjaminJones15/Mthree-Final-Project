@@ -1,6 +1,7 @@
 package com.example.restaurant.controller;
 
-import java.util.Arrays;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -24,6 +25,7 @@ import com.example.restaurant.model.item;
 import com.example.restaurant.model.reservation;
 import com.example.restaurant.model.restaurantClient;
 import com.example.restaurant.service.ClientService;
+import com.example.restaurant.service.ReservationService;
 
 @RestController
 @RequestMapping("/api")
@@ -41,6 +43,9 @@ public class RestaurantController {
 
     @Autowired
     private ClientService clientService;
+
+    @Autowired
+    private ReservationService reservationService;
 
     @PostMapping("/signup")
     public ResponseEntity<String> signup(@RequestBody Map<String, String> request) {
@@ -87,9 +92,19 @@ public class RestaurantController {
     }
 
     @PostMapping("/reservation")
-    public ResponseEntity<String> addReservation(@RequestBody reservation res){
-        reservationDao.save(res);
-        return  ResponseEntity.status(HttpStatus.CREATED).body("New reservation added!");
+    public ResponseEntity<String> addReservation(@RequestBody Map<String, String> request){
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss");
+        LocalDateTime resDateTime = LocalDateTime.parse(request.get("reservationDateTime"), formatter);
+
+        Integer resTableId = Integer.parseInt(request.get("tableId"));
+        Integer resClientId = Integer.parseInt(request.get("clientId"));
+
+        String response = reservationService.createReservation(resDateTime, resTableId, resClientId);
+        if(response.equals("Reservation already exists for that table and time/date")) {
+            return ResponseEntity.status(HttpStatus.CONFLICT).body(response);
+        }
+        
+        return  ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
     @PostMapping("/reservations")

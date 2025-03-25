@@ -1,5 +1,6 @@
 package com.example.restaurant.dao;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -26,5 +27,12 @@ public interface ReservationDao extends JpaRepository<reservation, Integer> {
     ORDER BY reservationDateTime ASC
     """, nativeQuery = true)
     Optional<List<reservation>> findAllReservationsById(Integer clientId);
+
+    @Query(value = """
+    SELECT *
+    FROM reservation
+    WHERE tableId = ? and reservationDateTime = ?
+    """, nativeQuery = true)
+    Optional<reservation> findReservationByTableDate(Integer tableId, LocalDateTime datetime);
 
 }

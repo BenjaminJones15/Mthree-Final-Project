@@ -12,7 +12,7 @@ const Dropdown = ({ options, onSelect }) => {
 
   return (
     <div>
-      <label>Pick a table:</label>
+      <label>Table:  </label>
       <select value={selectedOption} onChange={handleChange}>
         <option value="" disabled>Select...</option>
         {options.map((option, index) => (
