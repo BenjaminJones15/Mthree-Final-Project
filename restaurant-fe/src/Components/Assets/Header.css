@@ -7,7 +7,7 @@
   color: #f1f1f1;
   display: flex;
   align-items: center;
-
+  z-index: 1;
 }
 
 .reservation-button {

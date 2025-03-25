@@ -1,5 +1,7 @@
 import React, { useEffect, useState } from "react";
 import "./Menu.css";
+import Header from '../Header.js';
+
 import { data } from "react-router-dom";
 
 const Menu = () => {
@@ -18,16 +20,25 @@ const Menu = () => {
   }, []);
 
   return (
-    <div className="menu-grid">
-      {items.map((item) => (
-        <div className="menu-card" key={item.itemId}>
-          <h3>{item.itemName}</h3>
 
-          <p className="menu-price">${item.itemPrice}</p>
-          <button className="menu-button">Add to Cart</button>
-        </div>
-      ))}
+    <div className='page'>
+
+      <Header />
+
+      <div className="menu-grid">
+        {items.map((item) => (
+          <div className="menu-card" key={item.itemId}>
+            <img className="item-photo" src={`/Images/${item.itemName}.jpg`} width="250" height="250" />
+            <h3>{item.itemName}</h3>
+            <p className="menu-price">£ {item.itemPrice}</p>
+            <button className="cart-button">Add to Cart</button>
+          </div>
+        ))}
+      </div>
+
     </div>
+
+
   );
 };
 
