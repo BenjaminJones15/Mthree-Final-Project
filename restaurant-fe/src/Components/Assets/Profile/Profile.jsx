@@ -4,8 +4,8 @@ import Header from '../Header.js';
 
 const Profile = () => {
   const [client, setClient] = useState(null);
-  const [error, setError] = useState('');
-  const clientId = localStorage.getItem('clientId'); // Must be set after login
+  const [error, setError] = useState("");
+  const clientId = localStorage.getItem("clientId");
 
   console.log(client);
   useEffect(() => {
@@ -18,20 +18,20 @@ const Profile = () => {
         setClient(data);
       } catch (err) {
         console.error(err);
-        setError('❌ Failed to load profile.');
+        setError("❌ Failed to load profile.");
       }
     };
 
     if (clientId) {
       fetchClient();
     } else {
-      setError('⚠️ You are not logged in.');
+      setError("⚠️ You are not logged in.");
     }
   }, [clientId]);
 
   const handleLogout = () => {
     localStorage.clear();
-    window.location.href = '/login';
+    window.location.href = "/login";
   };
 
   return (

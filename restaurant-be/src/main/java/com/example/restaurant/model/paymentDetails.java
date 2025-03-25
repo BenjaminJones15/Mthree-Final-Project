@@ -3,6 +3,7 @@ package com.example.restaurant.model;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -41,6 +42,7 @@ public class paymentDetails {
 
     @OneToOne
     @JoinColumn(name = "orderId", referencedColumnName = "orderId", unique = true)
+    @JsonIgnore
     private orders paymentdetailsOrder;
 
     @ManyToOne
@@ -51,13 +53,15 @@ public class paymentDetails {
     }
 
     public paymentDetails(Integer clientId, String paypalTransactionId, BigDecimal amount, LocalDateTime paymentDate,
-        Integer orderId, String payerEmail) {
+        Integer orderId, String payerEmail, orders paymentdetailsOrder, restaurantClient paymentdetailsClient) {
         this.clientId = clientId;
         this.paypalTransactionId = paypalTransactionId;
         this.amount = amount;
         this.paymentDate = paymentDate;
         this.orderId = orderId;
         this.payerEmail = payerEmail;
+        this.paymentdetailsOrder = paymentdetailsOrder;
+        this.paymentdetailsClient = paymentdetailsClient;
     }
 
     public Integer getPaymentId() {
@@ -110,5 +114,21 @@ public class paymentDetails {
 
     public void setPayerEmail(String payerEmail) {
         this.payerEmail = payerEmail;
+    }
+
+    public orders getPaymentdetailsOrder() {
+        return paymentdetailsOrder;
+    }
+
+    public void setPaymentdetailsOrder(orders paymentdetailsOrder) {
+        this.paymentdetailsOrder = paymentdetailsOrder;
+    }
+
+    public restaurantClient getPaymentdetailsClient() {
+        return paymentdetailsClient;
+    }
+
+    public void setPaymentdetailsClient(restaurantClient paymentdetailsClient) {
+        this.paymentdetailsClient = paymentdetailsClient;
     }
 }

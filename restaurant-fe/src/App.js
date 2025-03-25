@@ -9,6 +9,7 @@ import CreateReservation from './Components/Assets/CreateReservation/CreateReser
 
 
 import Menu from './Components/Assets/Menu/Menu';
+import Orders from './Components/Assets/Order/Order';
 function App() {
   return (
     <Router>
@@ -20,6 +21,7 @@ function App() {
         <Route path="/reservations" element={<Reservations />}/>
         <Route path="/reservation" element={<CreateReservation />}/>
         <Route path="/menu" element={<Menu />} />
+        <Route path="/orders" element={<Orders />} />
       </Routes>
     </Router>
   );

@@ -3,6 +3,8 @@ package com.example.restaurant.model;
 import java.time.LocalDateTime;
 import java.util.Set;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonInclude;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -19,6 +21,7 @@ import jakarta.persistence.Table;
 
 @Entity
 @Table(name="orders")
+@JsonIgnoreProperties({"ordersClient"})
 public class orders {
     @Id
     @GeneratedValue(strategy= GenerationType.IDENTITY)
@@ -44,13 +47,14 @@ public class orders {
     private restaurantClient ordersClient;
 
     @OneToOne(mappedBy = "paymentdetailsOrder", cascade = CascadeType.ALL, orphanRemoval = true)
-    private paymentDetails PaymentDetails;
+    @JsonInclude(JsonInclude.Include.NON_NULL) // Optional: skip nulls
+    private paymentDetails paymentDetails;
 
     public orders() {}
 
-    public orders(Set<item> currentItems, paymentDetails PaymentDetails){
+    public orders(Set<item> currentItems, paymentDetails paymentDetails){
         this.currentItems = currentItems;
-        this.PaymentDetails = PaymentDetails;
+        this.paymentDetails = paymentDetails;
     }
 
     public Integer getOrderId() {
@@ -77,4 +81,27 @@ public class orders {
         this.clientId = clientId;
     }
 
+    public Set<item> getCurrentItems() {
+        return currentItems;
+    }
+
+    public void setCurrentItems(Set<item> currentItems) {
+        this.currentItems = currentItems;
+    }
+
+    public restaurantClient getOrdersClient() {
+        return ordersClient;
+    }
+
+    public void setOrdersClient(restaurantClient ordersClient) {
+        this.ordersClient = ordersClient;
+    }
+
+    public paymentDetails getPaymentDetails() {
+        return paymentDetails;
+    }
+
+    public void setPaymentDetails(paymentDetails paymentDetails) {
+        this.paymentDetails = paymentDetails;
+    }
 }
