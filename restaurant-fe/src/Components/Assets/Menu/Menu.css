@@ -21,6 +21,7 @@
   box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
   transition: transform 0.2s;
   text-align: left;
+  position: relative;
 }
 
 .menu-card:hover {
@@ -58,6 +59,34 @@
   cursor: pointer;
 }
 
+.delete-button {
+  background-color: #f80505;
+  color: white;
+  padding: 0.4rem 0.8rem;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  margin-left: 25px;
+  position: absolute;
+}
+
 .cart-button:hover {
   background-color: #0056b3;
+}
+
+.add-button {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  background-color: #2f48b8;
+  border: none;
+  color: white;
+  padding: 15px 32px;
+  text-align: center;
+  text-decoration: none;
+  display: inline-block;
+  font-size: 25px;
+  border-radius: 8px;
+  margin-right: 1.5%;
+  cursor: pointer;
 }

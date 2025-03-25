@@ -52,4 +52,12 @@ public class allergen{
         this.allergenName = allergenName;
     }
 
+    public Set<item> getMyItems() {
+        return myItems;
+    }
+
+    public void setMyItems(Set<item> myItems) {
+        this.myItems = myItems;
+    }
+
 }

@@ -3,14 +3,13 @@ package com.example.restaurant.model;
 import java.util.Set;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.ManyToMany;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
 @Entity
@@ -65,5 +64,12 @@ public class item {
         this.itemPrice = itemPrice;
     }
 
+    public Set<allergen> getCurrentAllergen() {
+        return currentAllergen;
+    }
+
+    public void setCurrentAllergen(Set<allergen> currentAllergen) {
+        this.currentAllergen = currentAllergen;
+    }
 
 }

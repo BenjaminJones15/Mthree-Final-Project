@@ -6,6 +6,30 @@ import { data } from "react-router-dom";
 const Menu = () => {
   const [items, setItems] = useState([]);
   const [activeOrderId, setActiveOrderId] = useState(null);
+  const [client, setClient] = useState(null);
+  const [error, setError] = useState('');
+  const clientId = localStorage.getItem('clientId')
+
+  useEffect(() => {
+    const fetchClient = async () => {
+      try {
+        const res = await fetch(`http://localhost:8080/api/client/${clientId}`);
+        if (!res.ok) throw new Error(await res.text());
+
+        const data = await res.json();
+        setClient(data);
+      } catch (err) {
+        console.error(err);
+        setError('❌ No user logged in.');
+      }
+    };
+
+    if (clientId) {
+      fetchClient();
+    } else {
+      setError('⚠️ You are not logged in.');
+    }
+  }, [clientId]);
 
   useEffect(() => {
     const clientId = localStorage.getItem("clientId");
@@ -56,22 +80,56 @@ const Menu = () => {
       });
   };
 
+  const deleteItem = (item) => {
+
+
+  };
+
+  const createItem = () => {
+
+  };
+
   return (
 
     <div className='page'>
 
       <Header />
 
-      <div className="menu-grid">
-        {items.map((item) => (
-          <div className="menu-card" key={item.itemId}>
-            <img className="item-photo" src={`/Images/${item.itemName}.jpg`} width="250" height="250" />
-            <h3>{item.itemName}</h3>
-            <p className="menu-price">£ {item.itemPrice}</p>
-            <button className="menu-button" onClick={() => handleAddToCart(item)}> Add to Cart</button>
+      {client ?
+        (client.admin ? (
+          <>
+            <button className="add-button" onClick={createItem}> Add a new Menu item</button>
+
+            <div className="menu-grid">
+              {items.map((item) => (
+                <div className="menu-card" key={item.itemId}>
+                  <img className="item-photo" src={`/Images/${item.itemName}.jpg`} width="250" height="250" />
+                  <button className="delete-button" onClick={() => deleteItem(item)}> Delete Item</button>
+                  <h3>{item.itemName}</h3>
+                  <p className="menu-price">£ {item.itemPrice}</p>
+                  <button className="cart-button" onClick={() => handleAddToCart(item)}> Add to Cart</button>
+                </div>
+              ))}
+            </div>
+
+          </>
+        ) : (
+          <div className="menu-grid">
+            {items.map((item) => (
+              <div className="menu-card" key={item.itemId}>
+                <img className="item-photo" src={`/Images/${item.itemName}.jpg`} width="250" height="250" />
+                <h3>{item.itemName}</h3>
+                <p className="menu-price">£ {item.itemPrice}</p>
+                <button className="cart-button" onClick={() => handleAddToCart(item)}> Add to Cart</button>
+              </div>
+            ))}
           </div>
-        ))}
-      </div>
+        )
+        ) :
+        (
+          <div></div>
+        )
+      }
 
     </div>
 
