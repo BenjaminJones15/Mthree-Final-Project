@@ -1,23 +1,21 @@
 package com.example.restaurant;
 
 import com.example.restaurant.controller.RestaurantController;
-import com.example.restaurant.dao.ClientDao;
-import com.example.restaurant.dao.ItemDao;
-import com.example.restaurant.dao.OrdersItemsDao;
-import com.example.restaurant.dao.ReservationDao;
+import com.example.restaurant.dao.*;
 import com.example.restaurant.model.item;
-import com.example.restaurant.model.reservation;
 import com.example.restaurant.model.restaurantClient;
 import com.example.restaurant.service.ClientService;
+import com.example.restaurant.service.ItemService;
+import com.example.restaurant.service.ReservationService;
 import org.junit.jupiter.api.Test;
 import org.junit.runner.RunWith;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
+import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.context.junit4.SpringRunner;
 import org.springframework.test.web.servlet.MockMvc;
 
-import java.time.LocalDateTime;
 import java.util.*;
 
 import static org.mockito.Mockito.*;
@@ -46,21 +44,27 @@ class RestaurantApplicationTests {
 	@MockitoBean
 	private ClientService clientService;
 
+	@MockitoBean
+	private ItemService itemService;
+
+	@MockitoBean
+	private ReservationService reservationService;
+
+	@MockitoBean
+	private OrdersDao ordersDao;
+
 	//Test Signup
 	@Test
-	public void testSignup() throws Exception{
-		Map<String, String> request = new HashMap<>();
-		request.put("clientName", "John");
-		request.put("email", "john@example.com");
-		request.put("clientPassword", "password");
-
-		when(clientService.registerClient(any(), any(), any())).thenReturn("Client registered");
+	public void testSignup() throws Exception {
+		// Prepare mock response
+		String requestJson = "{\"clientName\":\"John Doe\",\"email\":\"john.doe@example.com\",\"clientPassword\":\"password123\"}";
+		when(clientService.registerClient(anyString(), anyString(), anyString())).thenReturn("Client registered successfully");
 
 		mockMvc.perform(post("/api/signup")
-				.contentType("application/json")
-				.content("{\"clientName\":\"John\", \"email\":\"john@example.com\", \"clientPassword\":\"password\"}"))
+						.contentType(MediaType.APPLICATION_JSON)
+						.content(requestJson))
 				.andExpect(status().isCreated())
-				.andExpect(content().string("Client registered"));
+				.andExpect(content().string("Client registered successfully"));
 	}
 
 	//Test Login
@@ -112,16 +116,14 @@ class RestaurantApplicationTests {
 	//Test addReservation
 	@Test
 	public void testAddReservation() throws Exception{
-		reservation mockReservation = new reservation(1, null, 1, 1);
-		mockReservation.setReservationDateTime(LocalDateTime.of(2025, 3, 30, 22, 0, 0));
-
-		when(reservationDao.save(any(reservation.class))).thenReturn(mockReservation);
+		String requestJson = "{\"reservationDateTime\":\"2025-03-30T22:00:00\", \"tableId\": 1, \"clientId\": 1}";
+		when(reservationService.createReservation(any(), anyInt(), anyInt())).thenReturn("Reservation added successfully");
 
 		mockMvc.perform(post("/api/reservation")
 				.contentType("application/json")
-				.content("{\"reservationDateTime\":\"2025-03-30T22:00:00\", \"tableId\": 1, \"clientId\": 1}"))
+				.content(requestJson))
 				.andExpect(status().isCreated())
-				.andExpect(content().string("New reservation added!"));
+				.andExpect(content().string("Reservation added successfully"));
 	}
 
 	//Test deleteReservation
@@ -135,16 +137,13 @@ class RestaurantApplicationTests {
 	// Test createItem
 	@Test
 	public void testCreateItem() throws Exception {
-		item mockItem = new item();
-		mockItem.setItemId(1);
-		mockItem.setItemName("Pizza");
-		mockItem.setItemPrice(10.50);
-
-		when(itemDao.save(any(item.class))).thenReturn(mockItem);
+		String requestJson = "{\"itemName\":\"Pizza\",\"itemPrice\":\"15.0\",\"Gluten\":\"true\",\"Seafood\":\"false\",\"Eggs\":\"false\",\"Nuts\":\"false\",\"Dairy\":\"false\"}";
+		when(itemService.createItem(any(), anyDouble(), anyBoolean(), anyBoolean(), anyBoolean(), anyBoolean(), anyBoolean()))
+				.thenReturn("New item added!");
 
 		mockMvc.perform(post("/api/item")
-						.contentType("application/json")
-						.content("{\"itemName\":\"Pizza\", \"itemPrice\":10.0}"))
+						.contentType(MediaType.APPLICATION_JSON)
+						.content(requestJson))
 				.andExpect(status().isCreated())
 				.andExpect(content().string("New item added!"));
 	}
@@ -152,7 +151,7 @@ class RestaurantApplicationTests {
 	// Test deleteItem
 	@Test
 	public void testDeleteItem() throws Exception {
-		doNothing().when(itemDao).deleteById(1);
+		when(itemService.deleteItem(1)).thenReturn("Item deleted successfully");
 
 		mockMvc.perform(delete("/api/item/{id}", 1))
 				.andExpect(status().isNoContent());
