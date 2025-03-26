@@ -10,6 +10,7 @@ import com.example.restaurant.model.allergen;
 
 public interface AllergenDao extends JpaRepository<allergen, Integer> {
 
+    //gets allergen by name
     @Query(value = """
         SELECT *
         FROM allergen
