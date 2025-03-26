@@ -66,3 +66,9 @@ body {
   transition: all 0.3s ease-in-out;
   margin-bottom: 5%;
 }
+
+.error-message {
+  color: red;
+  font-weight: bold;
+  margin-top: 1rem;
+}

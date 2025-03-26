@@ -138,7 +138,10 @@ const Menu = () => {
     <div className="page">
       <Header />
 
+      {error && <div className="error-message">{error}</div>}
+
       {client ? (
+
         client.admin ? (
           <>
 

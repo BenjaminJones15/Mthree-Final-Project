@@ -76,7 +76,6 @@ const Login = () => {
 
             {/* Submit Buttons */}
             <div className="submit-container">
-                <div className="submit">CAN'T SIGN IN?</div>
                 <div className="submit" onClick={() => navigate('/signup')}>
                     CREATE ACCOUNT
                 </div>

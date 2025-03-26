@@ -86,14 +86,19 @@ const Reservations = () => {
               <p><strong>🍴 Table Id:</strong> {reservation.reservationTable.tableId}</p>
             </div>
           ))
+        ) : client ? (
+          <div>
+            <p>Loading reservations...</p>
+            <button className="create-reservation-button" onClick={navigateReservation}>📅 Create Reservation</button>
+          </div>
         ) : (
-          <p>Loading reservations...</p>
+          <div></div>
         )}
       </div>
 
-      <button className="create-reservation-button" onClick={navigateReservation}>📅 Create Reservation</button>
 
-    </div>
+
+    </div >
 
   );
 };

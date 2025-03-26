@@ -67,33 +67,44 @@ const CreateReservation = () => {
 
   return (
 
-    <div className ='page'>
+    <div className='page'>
 
       <Header />
 
       <div className='container'>
+
         <div className="title">
           <h2>📅 Reservation Information</h2>
           <div className='underline'></div>
         </div>
 
-        <h3>Select Table:</h3>
+        {error && <div className="error-message">{error}</div>}
 
-        <div className="TableId">
-          <Dropdown options={[1, 2, 3, 4, 5]} onSelect={setTableId} />
-        </div>
+        {client ? (
+          <div>
+            <p>Loading reservations...</p>
+            <h3>Select Table:</h3>
 
-        <h3>Select Reservation Date and Time:</h3>
+            <div className="TableId">
+              <Dropdown options={[1, 2, 3, 4, 5]} onSelect={setTableId} />
+            </div>
 
-        <div className="DateTime">
-          <DateTimePicker onDateChange={setInputReservationDateTime} />
-        </div>
+            <h3>Select Reservation Date and Time:</h3>
 
-        {/* Create Button */}
-        <button className="create-button" onClick={createRes}>Create Reservation</button>
+            <div className="DateTime">
+              <DateTimePicker onDateChange={setInputReservationDateTime} />
+            </div>
 
-        {/* Message Display */}
-        {message && <div className="message">{message}</div>}
+            {/* Create Button */}
+            <button className="create-button" onClick={createRes}>Create Reservation</button>
+
+            {/* Message Display */}
+            {message && <div className="message">{message}</div>}
+          </div>
+        ) : (
+          <div></div>
+        )}
+
 
       </div>
     </div>
