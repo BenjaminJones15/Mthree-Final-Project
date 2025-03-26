@@ -1,30 +1,48 @@
 package com.example.restaurant;
 
-import com.example.restaurant.controller.RestaurantController;
-import com.example.restaurant.dao.*;
-import com.example.restaurant.model.item;
-import com.example.restaurant.model.restaurantClient;
-import com.example.restaurant.service.ClientService;
-import com.example.restaurant.service.ItemService;
-import com.example.restaurant.service.ReservationService;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+
 import org.junit.jupiter.api.Test;
 import org.junit.runner.RunWith;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyBoolean;
+import static org.mockito.ArgumentMatchers.anyDouble;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.doNothing;
+import static org.mockito.Mockito.when;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.context.junit4.SpringRunner;
 import org.springframework.test.web.servlet.MockMvc;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import java.util.*;
-
-import static org.mockito.Mockito.*;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+import com.example.restaurant.controller.RestaurantController;
+import com.example.restaurant.dao.ClientDao;
+import com.example.restaurant.dao.ItemDao;
+import com.example.restaurant.dao.OrdersDao;
+import com.example.restaurant.dao.OrdersItemsDao;
+import com.example.restaurant.dao.ReservationDao;
+import com.example.restaurant.model.item;
+import com.example.restaurant.model.restaurantClient;
+import com.example.restaurant.service.ClientService;
+import com.example.restaurant.service.ItemService;
+import com.example.restaurant.service.ReservationService;
 
 @RunWith(SpringRunner.class)
 @WebMvcTest(RestaurantController.class)
-class RestaurantApplicationTests {
+public class RestaurantApplicationTests {
 
 	@Autowired
 	private MockMvc mockMvc;
