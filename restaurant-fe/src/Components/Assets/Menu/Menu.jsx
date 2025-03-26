@@ -10,7 +10,17 @@ const Menu = () => {
   const [client, setClient] = useState(null);
   const navigate = useNavigate();
   const [error, setError] = useState('');
-  const clientId = localStorage.getItem('clientId')
+  const clientId = localStorage.getItem("clientId");
+  const [showAddModal, setShowAddModal] = useState(false);
+  const [newItem, setNewItem] = useState({
+    itemName: "",
+    itemPrice: "",
+    Gluten: false,
+    Seafood: false,
+    Eggs: false,
+    Nuts: false,
+    Dairy: false,
+  });
 
   useEffect(() => {
     const fetchClient = async () => {
@@ -22,14 +32,14 @@ const Menu = () => {
         setClient(data);
       } catch (err) {
         console.error(err);
-        setError('❌ No user logged in.');
+        setError("❌ No user logged in.");
       }
     };
 
     if (clientId) {
       fetchClient();
     } else {
-      setError('⚠️ You are not logged in.');
+      setError("⚠️ You are not logged in.");
     }
   }, [clientId]);
 
@@ -95,18 +105,46 @@ const Menu = () => {
   const createItem = () => {
     navigate('/AddItem')
   };
+  
+  const handleAddItem = () => {
+    fetch("http://localhost:8080/api/item", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(newItem),
+    })
+      .then((res) => {
+        if (!res.ok) throw new Error("Failed to add item");
+        return res.text();
+      })
+      .then(() => {
+        setShowAddModal(false);
+        setNewItem({
+          itemName: "",
+          itemPrice: "",
+          Gluten: false,
+          Seafood: false,
+          Eggs: false,
+          Nuts: false,
+          Dairy: false,
+        });
+        // Refetch menu items
+        fetch("http://localhost:8080/api/menu")
+          .then((res) => res.json())
+          .then(setItems);
+      })
+      .catch((err) => {
+        console.error(err);
+        alert("Error adding item");
+      });
+  };
 
   return (
-
-    <div className='page'>
-
+    <div className="page">
       <Header />
 
-      {client ?
-        (client.admin ? (
+      {client ? (
+        client.admin ? (
           <>
-            <button className="add-button" onClick={createItem}> Add a new Menu item</button>
-
             <div className="menu-grid">
               {items.map((item) => (
                 <div className="menu-card" key={item.itemId}>
@@ -121,33 +159,102 @@ const Menu = () => {
                     <h4>No Allergens</h4>
                   )}
                   <p className="menu-price">£ {item.itemPrice}</p>
-                  <button className="cart-button" onClick={() => handleAddToCart(item)}> Add to Cart</button>
+                  <button
+                    className="cart-button"
+                    onClick={() => handleAddToCart(item)}
+                  >
+                    {" "}
+                    Add to Cart
+                  </button>
                 </div>
               ))}
             </div>
-
           </>
         ) : (
           <div className="menu-grid">
             {items.map((item) => (
               <div className="menu-card" key={item.itemId}>
-                <img className="item-photo" src={`/Images/${item.itemName}.jpg`} width="250" height="250" />
+                <img
+                  className="item-photo"
+                  src={`/Images/${item.itemName}.jpg`}
+                  width="250"
+                  height="250"
+                />
                 <h3>{item.itemName}</h3>
                 <p className="menu-price">£ {item.itemPrice}</p>
-                <button className="cart-button" onClick={() => handleAddToCart(item)}> Add to Cart</button>
+                <button
+                  className="cart-button"
+                  onClick={() => handleAddToCart(item)}
+                >
+                  {" "}
+                  Add to Cart
+                </button>
               </div>
             ))}
           </div>
         )
-        ) :
-        (
-          <div></div>
-        )
-      }
+      ) : (
+        <div></div>
+      )}
 
+      {/* add items to menu */}
+      {client?.admin && (
+        <button
+          className="add-item-button"
+          onClick={() => setShowAddModal(true)}
+        >
+          +
+        </button>
+      )}
+
+      {/* Modal */}
+      {showAddModal && (
+        <div className="modal-backdrop">
+          <div className="modal">
+            <h3>Add New Menu Item</h3>
+
+            <input
+              type="text"
+              placeholder="Item Name"
+              value={newItem.itemName}
+              onChange={(e) =>
+                setNewItem({ ...newItem, itemName: e.target.value })
+              }
+            />
+            <input
+              type="number"
+              placeholder="Item Price"
+              value={newItem.itemPrice}
+              onChange={(e) =>
+                setNewItem({ ...newItem, itemPrice: e.target.value })
+              }
+            />
+
+            <div className="checkboxes">
+              {["Gluten", "Seafood", "Eggs", "Nuts", "Dairy"].map(
+                (allergen) => (
+                  <label key={allergen}>
+                    <input
+                      type="checkbox"
+                      checked={newItem[allergen]}
+                      onChange={(e) =>
+                        setNewItem({ ...newItem, [allergen]: e.target.checked })
+                      }
+                    />
+                    {allergen}
+                  </label>
+                )
+              )}
+            </div>
+
+            <div className="modal-actions">
+              <button onClick={handleAddItem}>Add</button>
+              <button onClick={() => setShowAddModal(false)}>Cancel</button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
-
-
   );
 };
 
