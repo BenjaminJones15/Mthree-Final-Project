@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import "./Menu.css";
+import { useNavigate } from 'react-router-dom';
 import Header from '../Header.js';
 import { data } from "react-router-dom";
 
@@ -7,6 +8,7 @@ const Menu = () => {
   const [items, setItems] = useState([]);
   const [activeOrderId, setActiveOrderId] = useState(null);
   const [client, setClient] = useState(null);
+  const navigate = useNavigate();
   const [error, setError] = useState('');
   const clientId = localStorage.getItem('clientId')
 
@@ -80,13 +82,18 @@ const Menu = () => {
       });
   };
 
-  const deleteItem = (item) => {
+  const deleteItem = (itemId) => {
+    fetch(`http://localhost:8080/api/item/${itemId}`, {
+      method: "DELETE",
+    });
 
-
+    setTimeout(function () {
+      window.location.reload();
+    }, 500);
   };
 
   const createItem = () => {
-
+    navigate('/AddItem')
   };
 
   return (
@@ -104,8 +111,15 @@ const Menu = () => {
               {items.map((item) => (
                 <div className="menu-card" key={item.itemId}>
                   <img className="item-photo" src={`/Images/${item.itemName}.jpg`} width="250" height="250" />
-                  <button className="delete-button" onClick={() => deleteItem(item)}> Delete Item</button>
+                  <button className="delete-button" onClick={() => deleteItem(item.itemId)}> Delete Item</button>
                   <h3>{item.itemName}</h3>
+                  {item.currentAllergen.length > 0 ? (
+                    item.currentAllergen.map((a) => (
+                      <h4 className="allergen-name" key={a.allergenId}>{a.allergenName}, </h4>
+                    ))
+                  ) : (
+                    <h4>No Allergens</h4>
+                  )}
                   <p className="menu-price">£ {item.itemPrice}</p>
                   <button className="cart-button" onClick={() => handleAddToCart(item)}> Add to Cart</button>
                 </div>

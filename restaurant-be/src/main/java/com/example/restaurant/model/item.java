@@ -3,6 +3,7 @@ package com.example.restaurant.model;
 import java.util.Set;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonManagedReference;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -31,6 +32,7 @@ public class item {
     private Set<orders> currentOrders;
 
     @ManyToMany(mappedBy = "myItems")
+    @JsonManagedReference
     private Set<allergen> currentAllergen;
 
     public item() {}

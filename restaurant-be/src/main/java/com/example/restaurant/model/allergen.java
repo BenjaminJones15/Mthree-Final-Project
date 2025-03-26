@@ -2,6 +2,8 @@ package com.example.restaurant.model;
 
 import java.util.Set;
 
+import com.fasterxml.jackson.annotation.JsonBackReference;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -26,8 +28,9 @@ public class allergen{
     @JoinTable(
         name = "itemallergen",
         joinColumns = {@JoinColumn(name = "allergenId")},
-        inverseJoinColumns = {@JoinColumn(name = "itemId") } 
+    inverseJoinColumns = {@JoinColumn(name = "itemId")}
     )
+    @JsonBackReference
     private Set<item> myItems;
 
     public allergen() {}

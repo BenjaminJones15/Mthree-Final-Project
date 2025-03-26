@@ -179,7 +179,9 @@ public class RestaurantController {
 
     @DeleteMapping("/item/{id}")
     public ResponseEntity<Void> deleteItem(@PathVariable("id") Integer id) {
-        itemDao.deleteById(id);
+        
+        String response = itemService.deleteItem(id);
+
         return new ResponseEntity<>(HttpStatus.NO_CONTENT);
     }
 
