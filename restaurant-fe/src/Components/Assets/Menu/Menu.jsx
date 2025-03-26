@@ -102,10 +102,6 @@ const Menu = () => {
     }, 500);
   };
 
-  const createItem = () => {
-    navigate('/AddItem')
-  };
-  
   const handleAddItem = () => {
     fetch("http://localhost:8080/api/item", {
       method: "POST",
@@ -145,6 +141,57 @@ const Menu = () => {
       {client ? (
         client.admin ? (
           <>
+
+            <button className="add-item-button" onClick={() => setShowAddModal(true)}> + </button>
+
+            {/* Modal */}
+            {showAddModal && (
+              <div className="modal-backdrop">
+                <div className="modal">
+                  <h3>Add New Menu Item</h3>
+
+                  <input
+                    type="text"
+                    placeholder="Item Name"
+                    value={newItem.itemName}
+                    onChange={(e) =>
+                      setNewItem({ ...newItem, itemName: e.target.value })
+                    }
+                  />
+                  <input
+                    type="number"
+                    placeholder="Item Price"
+                    value={newItem.itemPrice}
+                    onChange={(e) =>
+                      setNewItem({ ...newItem, itemPrice: e.target.value })
+                    }
+                  />
+
+                  <div className="checkboxes">
+                    {["Gluten", "Seafood", "Eggs", "Nuts", "Dairy"].map(
+                      (allergen) => (
+                        <label key={allergen}>
+                          <input
+                            type="checkbox"
+                            checked={newItem[allergen]}
+                            onChange={(e) =>
+                              setNewItem({ ...newItem, [allergen]: e.target.checked })
+                            }
+                          />
+                          {allergen}
+                        </label>
+                      )
+                    )}
+                  </div>
+
+                  <div className="modal-actions">
+                    <button onClick={handleAddItem}>Add</button>
+                    <button onClick={() => setShowAddModal(false)}>Cancel</button>
+                  </div>
+                </div>
+              </div>
+            )}
+
             <div className="menu-grid">
               {items.map((item) => (
                 <div className="menu-card" key={item.itemId}>
