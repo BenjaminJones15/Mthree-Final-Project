@@ -48,3 +48,7 @@ h2 {
   margin-right: 1.5%;
   cursor: pointer;
 }
+
+.delete-reservation-button{
+  margin-left: 15px;
+}

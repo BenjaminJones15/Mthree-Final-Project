@@ -97,8 +97,6 @@ const Reservations = () => {
       tableId: editTableId // Include tableId in the update as well
     });
 
-    console.log(editedReservation);
-
     try {
       const res = await fetch(`http://localhost:8080/api/reservation/${editedReservation.reservationId}`, {
         method: "PUT",
@@ -129,6 +127,25 @@ const Reservations = () => {
     navigate('/reservation')
   };
 
+  const deleteReservation = async (reservation) => {
+    
+    try {
+      const res = await fetch(`http://localhost:8080/api/reservation/${reservation.reservationId}`, {
+        method: "DELETE",
+      });
+
+      const result = await res.text();
+      if (!res.ok) throw new Error(result);
+
+      setTimeout(function () {
+        window.location.reload();
+      }, 500);
+    } catch (err) {
+      console.error(err);
+      alert(err);
+    }
+  };
+
   return (
     <div className="page">
 
@@ -147,6 +164,7 @@ const Reservations = () => {
               <p><strong>🍴 Table Id:</strong> {reservation.reservationTable.tableId}</p>
 
               <button className="edit-reservation-button" onClick={() => editReservation(reservation)}> Edit reservation </button>
+              <button className="delete-reservation-button" onClick={() => deleteReservation(reservation)}> Delete reservation </button>
 
             </div>
           ))
