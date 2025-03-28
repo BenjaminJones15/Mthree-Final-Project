@@ -1,11 +1,13 @@
 package com.example.restaurant;
 
+import java.time.LocalDateTime;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
 import org.junit.runner.RunWith;
 import static org.mockito.ArgumentMatchers.any;
@@ -21,6 +23,7 @@ import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.context.junit4.SpringRunner;
 import org.springframework.test.web.servlet.MockMvc;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -40,7 +43,6 @@ import com.example.restaurant.service.ClientService;
 import com.example.restaurant.service.ItemService;
 import com.example.restaurant.service.ReservationService;
 
-@RunWith(SpringRunner.class)
 @WebMvcTest(RestaurantController.class)
 public class RestaurantApplicationTests {
 
@@ -70,6 +72,8 @@ public class RestaurantApplicationTests {
 
 	@MockitoBean
 	private OrdersDao ordersDao;
+
+	private final ObjectMapper objectMapper = new ObjectMapper();
 
 	//Test Signup
 	@Test
@@ -142,6 +146,42 @@ public class RestaurantApplicationTests {
 				.content(requestJson))
 				.andExpect(status().isCreated())
 				.andExpect(content().string("Reservation added successfully"));
+	}
+
+	//Test Successful updateReservation
+	@Test
+	public void testUpdateReservation_Success() throws Exception {
+		Map<String, String> request = new HashMap<>();
+		request.put("reservationDateTime", "2025-03-30T22:00:00");
+		request.put("reservationId", "1");
+		request.put("tableId", "10");
+
+		when(reservationService.updateReservation(anyInt(), any(LocalDateTime.class), anyInt()))
+				.thenReturn("Reservation updated successfully");
+
+		mockMvc.perform(put("/api/reservation/1")
+						.contentType(MediaType.APPLICATION_JSON)
+						.content(objectMapper.writeValueAsString(request)))
+				.andExpect(status().isCreated())
+				.andExpect(content().string("Reservation updated successfully"));
+	}
+
+	//Test invalid updateReservation
+	@Test
+	public void testUpdateReservation_Conflict() throws Exception {
+		Map<String, String> request = new HashMap<>();
+		request.put("reservationDateTime", "2025-06-15T19:30:00");
+		request.put("reservationId", "1");
+		request.put("tableId", "10");
+
+		when(reservationService.updateReservation(anyInt(), any(LocalDateTime.class), anyInt()))
+				.thenReturn("Reservation already exists for that table and time/date");
+
+		mockMvc.perform(put("/api/reservation/1")
+						.contentType(MediaType.APPLICATION_JSON)
+						.content(objectMapper.writeValueAsString(request)))
+				.andExpect(status().isConflict())
+				.andExpect(content().string("Reservation already exists for that table and time/date"));
 	}
 
 	//Test deleteReservation
