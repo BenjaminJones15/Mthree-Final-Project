@@ -1,6 +1,8 @@
 package com.example.restaurant.service;
 
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -41,5 +43,20 @@ public class ReservationServiceImpl implements ReservationService{
         reservationDao.save(newReservation);
         return "Reservation successfully created";
     }
+
+    @Override
+    public String updateReservation(Integer reservationId, LocalDateTime reservationDateTime, Integer tableId) {
+        
+        String formattedDateTime = reservationDateTime.format(DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss"));
+
+        if(reservationDao.findReservationByTableDate(tableId, reservationDateTime).isPresent()){
+            return "Reservation already exists for that table and time/date";
+        }
+
+        reservationDao.updateReservation(formattedDateTime, tableId, reservationId);
+        return "Reservation successfully updated";
+    }
+
+
 
 }

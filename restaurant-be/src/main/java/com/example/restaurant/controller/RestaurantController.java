@@ -11,7 +11,15 @@ import java.util.Optional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.CrossOrigin;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
 import com.example.restaurant.dao.ClientDao;
 import com.example.restaurant.dao.ItemDao;
@@ -129,24 +137,24 @@ public class RestaurantController {
     }
 
     @PutMapping("/reservation/{id}")
-    public ResponseEntity<reservation> updateReservation(@PathVariable("id") Integer id, @RequestBody reservation Reservation){
-        Optional<reservation> existingReservation = reservationDao.findById(id);
-        if(existingReservation.isPresent()){
-            reservation oldReservation = existingReservation.get();
-            oldReservation.setReservationDateTime(Reservation.getReservationDateTime());
-            oldReservation.setReservationTable(Reservation.getReservationTable());
-            oldReservation.setReservationClient(Reservation.getReservationClient());
+    public ResponseEntity<String> updateReservation(@PathVariable("id") Integer id,  @RequestBody Map<String, String> request) {
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss");
+        LocalDateTime resDateTime = LocalDateTime.parse(request.get("reservationDateTime"), formatter);
 
-            reservation updatedReservation = reservationDao.save(oldReservation);
+        Integer resId = Integer.parseInt(request.get("reservationId"));
+        Integer resTableId = Integer.parseInt(request.get("tableId"));
 
-            return new ResponseEntity<reservation>(updatedReservation, HttpStatus.OK);
-        } else {
-            return new ResponseEntity<reservation>(HttpStatus.NOT_FOUND);
+        String response = reservationService.updateReservation(resId, resDateTime, resTableId);
+        if (response.equals("Reservation already exists for that table and time/date")) {
+            return ResponseEntity.status(HttpStatus.CONFLICT).body(response);
         }
+
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
+
     }
 
     @DeleteMapping("/reservation/{id}")
-    public ResponseEntity<Void> updateReservation(@PathVariable("id") Integer id) {
+    public ResponseEntity<Void> deleteReservation(@PathVariable("id") Integer id) {
         reservationDao.deleteById(id);
         return new ResponseEntity<>(HttpStatus.NO_CONTENT);
     }
@@ -189,7 +197,7 @@ public class RestaurantController {
 
     @DeleteMapping("/item/{id}")
     public ResponseEntity<Void> deleteItem(@PathVariable("id") Integer id) {
-        
+
         String response = itemService.deleteItem(id);
 
         return new ResponseEntity<>(HttpStatus.NO_CONTENT);
