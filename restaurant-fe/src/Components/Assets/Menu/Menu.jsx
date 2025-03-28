@@ -231,6 +231,13 @@ const Menu = () => {
                   height="250"
                 />
                 <h3>{item.itemName}</h3>
+                  {item.currentAllergen.length > 0 ? (
+                    item.currentAllergen.map((a) => (
+                      <h4 className="allergen-name" key={a.allergenId}>{a.allergenName}, </h4>
+                    ))
+                  ) : (
+                    <h4>No Allergens</h4>
+                  )}
                 <p className="menu-price">£ {item.itemPrice}</p>
                 <button
                   className="cart-button"
