@@ -114,7 +114,7 @@ const Reservations = () => {
       if (!res.ok) throw new Error(result);
 
       setShowEditModal(false);
-      
+
       setTimeout(function () {
         window.location.reload();
       }, 500);
@@ -153,7 +153,6 @@ const Reservations = () => {
         ) : client ? (
           <div>
             <p>Loading reservations...</p>
-            <button className="create-reservation-button" onClick={navigateReservation}>📅 Create Reservation</button>
           </div>
         ) : (
           <div></div>
@@ -180,6 +179,14 @@ const Reservations = () => {
             </div>
           </div>
         </div>
+      )}
+
+      {client ? (
+        <div>
+          <button className="create-reservation-button" onClick={navigateReservation}>📅 Create Reservation</button>
+        </div>
+      ) : (
+        <div></div>
       )}
 
 
