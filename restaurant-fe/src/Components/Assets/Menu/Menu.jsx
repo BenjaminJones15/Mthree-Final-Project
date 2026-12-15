@@ -1,14 +1,11 @@
 import React, { useEffect, useState } from "react";
 import "./Menu.css";
-import { useNavigate } from 'react-router-dom';
 import Header from '../Header.js';
-import { data } from "react-router-dom";
 
 const Menu = () => {
   const [items, setItems] = useState([]);
   const [activeOrderId, setActiveOrderId] = useState(null);
   const [client, setClient] = useState(null);
-  const navigate = useNavigate();
   const [error, setError] = useState('');
   const clientId = localStorage.getItem("clientId");
   const [showAddModal, setShowAddModal] = useState(false);
@@ -198,7 +195,7 @@ const Menu = () => {
             <div className="menu-grid">
               {items.map((item) => (
                 <div className="menu-card" key={item.itemId}>
-                  <img className="item-photo" src={`/Images/${item.itemName}.jpg`} width="250" height="250" />
+                  <img className="item-photo" src={`/Images/${item.itemName}.jpg`} alt={item.itemName} width="250" height="250" />
                   <button className="delete-button" onClick={() => deleteItem(item.itemId)}> Delete Item</button>
                   <h3>{item.itemName}</h3>
                   {item.currentAllergen.length > 0 ? (
@@ -227,6 +224,7 @@ const Menu = () => {
                 <img
                   className="item-photo"
                   src={`/Images/${item.itemName}.jpg`}
+                  alt={item.itemName}
                   width="250"
                   height="250"
                 />

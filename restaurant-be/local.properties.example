@@ -1,0 +1,6 @@
+# Copy this file to local.properties (git-ignored) and fill in your own values.
+# Values here are picked up by the ${...} placeholders in application.properties.
+# Real environment variables with the same names take priority over this file.
+DB_PASSWORD=your-mysql-password
+PAYPAL_CLIENT_ID=your-paypal-sandbox-client-id
+PAYPAL_CLIENT_SECRET=your-paypal-sandbox-secret

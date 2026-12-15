@@ -1,7 +1,9 @@
 package com.example.restaurant;
 
 import java.time.LocalDateTime;
+import java.math.BigDecimal;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -9,7 +11,6 @@ import java.util.Optional;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
-import org.junit.runner.RunWith;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyDouble;
@@ -21,7 +22,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
-import org.springframework.test.context.junit4.SpringRunner;
 import org.springframework.test.web.servlet.MockMvc;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
@@ -38,9 +38,11 @@ import com.example.restaurant.dao.OrdersDao;
 import com.example.restaurant.dao.OrdersItemsDao;
 import com.example.restaurant.dao.ReservationDao;
 import com.example.restaurant.model.item;
+import com.example.restaurant.model.orders;
 import com.example.restaurant.model.restaurantClient;
 import com.example.restaurant.service.ClientService;
 import com.example.restaurant.service.ItemService;
+import com.example.restaurant.service.PayPalService;
 import com.example.restaurant.service.ReservationService;
 
 @WebMvcTest(RestaurantController.class)
@@ -72,6 +74,9 @@ public class RestaurantApplicationTests {
 
 	@MockitoBean
 	private OrdersDao ordersDao;
+
+	@MockitoBean
+	private PayPalService payPalService;
 
 	private final ObjectMapper objectMapper = new ObjectMapper();
 
@@ -229,6 +234,74 @@ public class RestaurantApplicationTests {
 		mockMvc.perform(get("/api/order/{id}", 1))
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$[0].itemName").value("Pizza"));
+	}
+
+	private orders orderWithOneItem() {
+		item mockItem = new item();
+		mockItem.setItemId(1);
+		mockItem.setItemName("Pizza");
+		mockItem.setItemPrice(10.50);
+		restaurantClient client = new restaurantClient(1, "John", "john@example.com", "password", false);
+		orders order = new orders();
+		order.setOrderId(5);
+		order.setClientId(1);
+		order.setOrdersClient(client);
+		order.setCurrentItems(new HashSet<>(Collections.singletonList(mockItem)));
+		return order;
+	}
+
+	// Test PayPal create order
+	@Test
+	public void testCreatePayPalOrder() throws Exception {
+		when(ordersDao.findById(5)).thenReturn(Optional.of(orderWithOneItem()));
+		when(payPalService.createOrder(new BigDecimal("10.50"))).thenReturn("PAYPAL-ORDER-1");
+
+		mockMvc.perform(post("/api/5/paypal/create"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.id").value("PAYPAL-ORDER-1"));
+	}
+
+	@Test
+	public void testCreatePayPalOrder_EmptyOrder() throws Exception {
+		orders order = orderWithOneItem();
+		order.setCurrentItems(new HashSet<>());
+		when(ordersDao.findById(5)).thenReturn(Optional.of(order));
+
+		mockMvc.perform(post("/api/5/paypal/create"))
+				.andExpect(status().isBadRequest());
+	}
+
+	// Test PayPal capture order
+	@Test
+	public void testCapturePayPalOrder() throws Exception {
+		orders order = orderWithOneItem();
+		when(ordersDao.findById(5)).thenReturn(Optional.of(order));
+		when(clientDao.findById(1)).thenReturn(Optional.of(order.getOrdersClient()));
+		when(payPalService.captureOrder("PAYPAL-ORDER-1", new BigDecimal("10.50")))
+				.thenReturn(new PayPalService.CaptureResult("CAPTURE-1", "buyer@example.com", new BigDecimal("10.50")));
+
+		mockMvc.perform(post("/api/5/paypal/capture")
+						.contentType(MediaType.APPLICATION_JSON)
+						.content("{\"paypalOrderId\":\"PAYPAL-ORDER-1\"}"))
+				.andExpect(status().isOk());
+
+		org.mockito.Mockito.verify(ordersDao).save(order);
+	}
+
+	@Test
+	public void testCapturePayPalOrder_PayPalFailure() throws Exception {
+		orders order = orderWithOneItem();
+		when(ordersDao.findById(5)).thenReturn(Optional.of(order));
+		when(clientDao.findById(1)).thenReturn(Optional.of(order.getOrdersClient()));
+		when(payPalService.captureOrder(any(), any()))
+				.thenThrow(new IllegalStateException("PayPal order amount does not match the order total"));
+
+		mockMvc.perform(post("/api/5/paypal/capture")
+						.contentType(MediaType.APPLICATION_JSON)
+						.content("{\"paypalOrderId\":\"PAYPAL-ORDER-1\"}"))
+				.andExpect(status().isBadGateway());
+
+		org.mockito.Mockito.verify(ordersDao, org.mockito.Mockito.never()).save(any());
 	}
 
 	@Test

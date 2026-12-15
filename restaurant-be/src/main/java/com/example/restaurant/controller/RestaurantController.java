@@ -33,6 +33,7 @@ import com.example.restaurant.model.reservation;
 import com.example.restaurant.model.restaurantClient;
 import com.example.restaurant.service.ClientService;
 import com.example.restaurant.service.ItemService;
+import com.example.restaurant.service.PayPalService;
 import com.example.restaurant.service.ReservationService;
 
 @RestController
@@ -63,6 +64,9 @@ public class RestaurantController {
 
     @Autowired
     private OrdersDao ordersDao;
+
+    @Autowired
+    private PayPalService payPalService;
 
     @PostMapping("/signup")
     public ResponseEntity<String> signup(@RequestBody Map<String, String> request) {
@@ -198,7 +202,7 @@ public class RestaurantController {
     @DeleteMapping("/item/{id}")
     public ResponseEntity<Void> deleteItem(@PathVariable("id") Integer id) {
 
-        String response = itemService.deleteItem(id);
+        itemService.deleteItem(id);
 
         return new ResponseEntity<>(HttpStatus.NO_CONTENT);
     }
@@ -290,12 +294,12 @@ public class RestaurantController {
             return ResponseEntity.badRequest().body("Client not found");
 
         String paymentMethod = payload.get("paymentMethod");
+        if ("PayPal".equalsIgnoreCase(paymentMethod))
+            return ResponseEntity.badRequest().body("PayPal payments must go through the PayPal checkout");
         String paypalTransactionId = payload.get("paypalTransactionId");
         String payerEmail = client.getEmail();
 
-        BigDecimal totalAmount = order.getCurrentItems().stream()
-                .map(item -> BigDecimal.valueOf(item.getItemPrice()))
-                .reduce(BigDecimal.ZERO, BigDecimal::add);
+        BigDecimal totalAmount = orderTotal(order);
 
         // create new details
         paymentDetails paymentDetails = new paymentDetails();
@@ -311,5 +315,71 @@ public class RestaurantController {
         ordersDao.save(order);
 
         return ResponseEntity.ok("Order #" + orderid + "checked out successfully");
+    }
+    private BigDecimal orderTotal(orders order) {
+        return order.getCurrentItems().stream()
+                .map(item -> BigDecimal.valueOf(item.getItemPrice()))
+                .reduce(BigDecimal.ZERO, BigDecimal::add)
+                .setScale(2, java.math.RoundingMode.HALF_UP);
+    }
+
+    // PayPal step 1: create a PayPal order for this order's total.
+    @PostMapping("/{orderid}/paypal/create")
+    public ResponseEntity<?> createPayPalOrder(@PathVariable("orderid") Integer orderid) {
+        orders order = ordersDao.findById(orderid).orElse(null);
+        if (order == null)
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Order not found");
+        if (order.getPaymentDetails() != null)
+            return ResponseEntity.status(HttpStatus.CONFLICT).body("Order has already been paid");
+
+        BigDecimal total = orderTotal(order);
+        if (total.signum() <= 0)
+            return ResponseEntity.badRequest().body("Order has no items to pay for");
+
+        try {
+            return ResponseEntity.ok(Map.of("id", payPalService.createOrder(total)));
+        } catch (RuntimeException e) {
+            return ResponseEntity.status(HttpStatus.BAD_GATEWAY).body(e.getMessage());
+        }
+    }
+
+    // PayPal step 2: capture the approved PayPal order and record the payment.
+    @PostMapping("/{orderid}/paypal/capture")
+    public ResponseEntity<?> capturePayPalOrder(@PathVariable("orderid") Integer orderid,
+            @RequestBody Map<String, String> payload) {
+        String paypalOrderId = payload.get("paypalOrderId");
+        if (paypalOrderId == null || paypalOrderId.isBlank())
+            return ResponseEntity.badRequest().body("paypalOrderId is required");
+
+        orders order = ordersDao.findById(orderid).orElse(null);
+        if (order == null)
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Order not found");
+        if (order.getPaymentDetails() != null)
+            return ResponseEntity.status(HttpStatus.CONFLICT).body("Order has already been paid");
+
+        restaurantClient client = clientDao.findById(order.getClientId()).orElse(null);
+        if (client == null)
+            return ResponseEntity.badRequest().body("Client not found");
+
+        PayPalService.CaptureResult result;
+        try {
+            result = payPalService.captureOrder(paypalOrderId, orderTotal(order));
+        } catch (RuntimeException e) {
+            return ResponseEntity.status(HttpStatus.BAD_GATEWAY).body(e.getMessage());
+        }
+
+        paymentDetails details = new paymentDetails();
+        details.setPaymentDate(LocalDateTime.now());
+        details.setAmount(result.amount());
+        details.setPaypalTransactionId(result.captureId());
+        details.setClientId(client.getId());
+        details.setPaymentdetailsClient(client);
+        details.setPaymentdetailsOrder(order);
+        details.setPayerEmail(result.payerEmail() != null ? result.payerEmail() : client.getEmail());
+
+        order.setPaymentDetails(details);
+        ordersDao.save(order);
+
+        return ResponseEntity.ok("Order #" + orderid + " paid with PayPal successfully");
     }
 }

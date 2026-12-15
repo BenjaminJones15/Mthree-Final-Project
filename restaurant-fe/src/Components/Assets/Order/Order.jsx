@@ -1,16 +1,22 @@
 import React, { useEffect, useState } from "react";
 import "./Order.css"; // Optional: custom styles
 import Header from '../Header.js';
+import { PayPalScriptProvider, PayPalButtons } from "@paypal/react-paypal-js";
+
+const API = "http://localhost:8080/api";
+const PAYPAL_OPTIONS = {
+  clientId: process.env.REACT_APP_PAYPAL_CLIENT_ID || "test",
+  currency: process.env.REACT_APP_PAYPAL_CURRENCY || "GBP",
+  intent: "capture",
+};
 
 const Orders = () => {
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
   const [expandedOrderId, setExpandedOrderId] = useState(null);
-  const [error, setError] = useState('');
   const [showCheckout, setShowCheckout] = useState(false);
   const [checkoutOrderId, setCheckoutOrderId] = useState(null);
   const [paymentMethod, setPaymentMethod] = useState("Card");
-  const [paypalTransactionId, setPaypalTransactionId] = useState("");
   const [payerEmail, setPayerEmail] = useState(
     localStorage.getItem("email") || ""
   );
@@ -47,29 +53,67 @@ const Orders = () => {
     setShowCheckout(true);
   };
 
+  const refreshOrders = () => {
+    const clientId = localStorage.getItem("clientId");
+    return fetch(`${API}/orders/${clientId}`)
+      .then((res) => res.json())
+      .then((data) => setOrders(data));
+  };
+
+  const closeCheckout = () => {
+    setShowCheckout(false);
+    setCheckoutOrderId(null);
+    setPaymentMethod("Card");
+  };
+
+  // PayPal step 1: ask our backend to create the PayPal order (it works out the
+  // total from the order's items) and hand the PayPal order id to the button.
+  const createPayPalOrder = async () => {
+    const res = await fetch(`${API}/${checkoutOrderId}/paypal/create`, {
+      method: "POST",
+    });
+    if (!res.ok) throw new Error(await res.text());
+    const data = await res.json();
+    return data.id;
+  };
+
+  // PayPal step 2: the buyer approved the payment, so our backend captures it
+  // and records the payment against the order.
+  const capturePayPalOrder = async (data) => {
+    const res = await fetch(`${API}/${checkoutOrderId}/paypal/capture`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ paypalOrderId: data.orderID }),
+    });
+    const message = await res.text();
+    alert(res.ok ? message : `PayPal payment failed: ${message}`);
+    if (res.ok) {
+      closeCheckout();
+      await refreshOrders();
+    }
+  };
+
+  const handlePayPalError = (err) => {
+    console.error("PayPal error:", err);
+    alert("PayPal payment failed. Please try again.");
+  };
+
   const handleConfirmCheckout = () => {
-    fetch(`http://localhost:8080/api/${checkoutOrderId}/checkout`, {
+    fetch(`${API}/${checkoutOrderId}/checkout`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
         paymentMethod,
-        paypalTransactionId:
-          paymentMethod === "PayPal" ? paypalTransactionId : null,
+        paypalTransactionId: null,
       }),
     })
       .then((res) => res.text())
       .then((message) => {
         alert(message);
-        setShowCheckout(false);
-        setCheckoutOrderId(null);
-
-        // Refresh orders after checkout
-        const clientId = localStorage.getItem("clientId");
-        fetch(`http://localhost:8080/api/orders/${clientId}`)
-          .then((res) => res.json())
-          .then((data) => setOrders(data));
+        closeCheckout();
+        return refreshOrders();
       })
       .catch((err) => {
         console.error("Checkout error:", err);
@@ -116,7 +160,7 @@ const Orders = () => {
                   <ul>
                     {order.currentItems.map((item) => (
                       <li key={item.itemId}>
-                        {item.itemName} – ${item.itemPrice}
+                        {item.itemName} – £{item.itemPrice}
                       </li>
                     ))}
                   </ul>
@@ -152,17 +196,6 @@ const Orders = () => {
                   <option value="PayPal">PayPal</option>
                 </select>
 
-                {paymentMethod === "PayPal" && (
-                  <>
-                    <label>PayPal Transaction ID:</label>
-                    <input
-                      type="text"
-                      value={paypalTransactionId}
-                      onChange={(e) => setPaypalTransactionId(e.target.value)}
-                      placeholder="e.g. PAYPAL-123456"
-                    />
-                  </>
-                )}
                 <label>Email Address:</label>
                 <input
                   type="email"
@@ -172,9 +205,24 @@ const Orders = () => {
                   required
                 />
 
+                {paymentMethod === "PayPal" && (
+                  <div className="paypal-buttons">
+                    <PayPalScriptProvider options={PAYPAL_OPTIONS}>
+                      <PayPalButtons
+                        style={{ layout: "vertical" }}
+                        createOrder={createPayPalOrder}
+                        onApprove={capturePayPalOrder}
+                        onError={handlePayPalError}
+                      />
+                    </PayPalScriptProvider>
+                  </div>
+                )}
+
                 <div className="modal-actions">
-                  <button onClick={handleConfirmCheckout}>Confirm</button>
-                  <button onClick={() => setShowCheckout(false)}>Cancel</button>
+                  {paymentMethod !== "PayPal" && (
+                    <button onClick={handleConfirmCheckout}>Confirm</button>
+                  )}
+                  <button onClick={closeCheckout}>Cancel</button>
                 </div>
               </div>
             </div>
